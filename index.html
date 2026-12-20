@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>World Defence</title>
-<meta name="claude:search" content="A tower defence game with a normal mode and a sandbox mode (endless gold and lives, spawn any monster), with three maps, Staggering Heights (a looping, self-crossing track), Meadow Run, Garden (a track that splits in two and rejoins) Blast Zone (a desert with cacti and craters) River (a square spiral crossed by a river, with stone walls that block towers' view) Beacon (a pyramid of crossing paths up to a castle at the top) Interception (four corner starts that meet at a central ring) and Sniper's Plains (open grass where the track splits three ways), where waves of an enemy army of soldiers, jeeps, armoured cars and tanks, with a Doom Wagon boss on wave 20, marches out of a pine forest along a winding dirt track through a meadow. The player spends gold to build and upgrade archer, cannon, frost, tesla, sniper, flame, poison, mortar and laser and glue towers plus a saw, a minigun you aim at a chosen spot, an air base whose plane drops bombs, gold mines and water towers (a water jet and a pirate ship) that go on ponds, each with two upgrade paths to choose from and a special ability at max level beside the path to stop them before they reach the castle. Illustrated cartoon style on a green field, playable with mouse, touch or number keys.">
+<meta name="claude:search" content="A tower defence game with a normal mode and a sandbox mode (endless gold and lives, spawn any monster), with three maps, Staggering Heights (a looping, self-crossing track), Meadow Run, Garden (a track that splits in two and rejoins) Blast Zone (a desert with cacti and craters) River (a square spiral crossed by a river, with stone walls that block towers' view) Beacon (a pyramid of crossing paths up to a castle at the top) Interception (four corner starts that meet at a central ring) and Sniper's Plains (open grass where the track splits three ways), where waves of an enemy army of soldiers, motorbikes, armoured cars and tanks, with a Doom Wagon boss on wave 20, marches out of a pine forest along a winding dirt track through a meadow. The player spends gold to build and upgrade archer, cannon, frost, tesla, sniper, flame, poison, mortar and laser and glue towers plus a saw, a minigun you aim at a chosen spot, an air base whose plane drops bombs, gold mines and water towers (a water jet and a pirate ship) that go on ponds, each with two upgrade paths to choose from and a special ability at max level beside the path to stop them before they reach the castle. Illustrated cartoon style on a green field, playable with mouse, touch or number keys.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -183,7 +183,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
     </div>
     <div class="box" id="sbx" hidden>
       <h2>Sandbox</h2>
-      <div class="spawns"><button data-e="slime">Soldier</button><button data-e="beetle">Jeep</button><button data-e="knight">Armoured car</button><button data-e="ogre">Tank</button><button data-e="doom">Doom Wagon</button></div>
+      <div class="spawns"><button data-e="slime">Soldier</button><button data-e="beetle">Motorbike</button><button data-e="knight">Armoured car</button><button data-e="ogre">Tank</button><button data-e="doom">Doom Wagon</button></div>
       <div class="row"><button id="lvDn" aria-label="Weaker monsters">−</button><button id="lvTxt" disabled>Strength 1</button><button id="lvUp" aria-label="Stronger monsters">+</button></div>
       <div class="row"><button id="sp10">Spawn 10 of each</button><button id="clr">Clear all</button></div>
     </div>
@@ -387,7 +387,7 @@ function abilBox(){const L=S.towers.filter(t=>t.lv>=3);$('abil').hidden=!L.lengt
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','q','w','e','r','t','y','i','o','p'];
 const ENEMIES={
  slime:{hp:32,speed:48,reward:5,r:12,col:'#6b7d3a',name:'Soldier'},
- beetle:{hp:22,speed:92,reward:6,r:12,col:'#a8915e',name:'Jeep'},
+ beetle:{hp:22,speed:92,reward:6,r:12,col:'#a8915e',name:'Motorbike'},
  knight:{hp:120,speed:34,reward:12,r:14,col:'#5f6e46',name:'Armoured car'},
  ogre:{hp:650,speed:28,reward:70,r:20,col:'#55613d',name:'Tank'},
  doom:{hp:5000,speed:16,reward:500,r:30,col:'#5a1e1e',name:'Doom Wagon'}
@@ -530,10 +530,12 @@ function drawEnemy(g,e,now){const d=ENEMIES[e.type],p=e.p,r=d.r,bob=Math.sin(now
   g.fillStyle=col;g.beginPath();g.ellipse(0,0,6,9,0,0,7);g.fill();
   rr(2,4,13,2.5,'#2a2a2a');rr(1,-6,5,3,col);
   g.fillStyle='#4a5a2a';g.beginPath();g.arc(0,0,6,0,7);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(-1.5,-1.5,2.5,0,7);g.fill()}
- if(e.type==='beetle'){// jeep
-  for(const[x,y]of[[-7,-8],[5,-8],[-7,6],[5,6]])rr(x,y,6,3,'#222');
-  rr(-10,-7,20,14,col);rr(-10,-7,20,3,dark);rr(1,-6,4,12,'#9fc6d8');rr(-8,-5,7,10,'#5a4a30');
-  g.fillStyle='#2a2a2a';g.beginPath();g.arc(-4,0,2.5,0,7);g.fill();rr(-4,-1,9,2,'#2a2a2a')}
+ if(e.type==='beetle'){// motorbike
+  rr(6,-1.6,7,3.2,'#1a1a1a');rr(-13,-1.6,7,3.2,'#1a1a1a');
+  rr(-8,-3,15,6,col);rr(-8,-3,15,2,dark);rr(-3,-4,6,8,'#3a3a3a');
+  g.strokeStyle='#2a2a2a';g.lineWidth=1.6;g.beginPath();g.moveTo(6,-6);g.lineTo(6,6);g.stroke();
+  g.fillStyle='#4a5a2a';g.beginPath();g.ellipse(-2,0,4.5,5.5,0,0,7);g.fill();
+  g.fillStyle='#3a4520';g.beginPath();g.arc(0,0,3.2,0,7);g.fill();rr(1,-1,2,2,'rgba(255,255,255,.25)')}
  if(e.type==='knight'){// armoured car
   for(const x of[-10,-2,6])for(const y of[-11,8])rr(x,y,6,3,'#1e1e1e');
   rr(-13,-9,26,18,col);rr(-13,-9,26,4,dark);rr(9,-7,4,14,'rgba(0,0,0,.2)');
