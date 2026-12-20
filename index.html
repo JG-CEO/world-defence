@@ -215,7 +215,8 @@ const MAPS=[
  {name:'River',river:[12,13],walls:[[1,9,5,13],[1,3,5,3],[7,0,11,0],[14,0,18,0],[7,14,11,14],[14,14,18,14]],pts:[[-1,6],[7,6],[7,1],[18,1],[18,13],[9,13],[9,3],[16,3],[16,11],[11,11],[11,5],[14,5],[14,9],[21,9],[21,4],[24.6,4]].map(([x,y])=>[x*T+T/2,y*T+T/2])},
  {name:'Beacon',noForest:true,lattice:{cols:[2,5,8,11,14,17,20],rows:[[13,2,20],[10,2,20],[7,5,17],[4,8,14]]},walls:[[3,11,4,12],[9,11,10,12],[15,11,16,12],[6,8,7,9],[12,8,13,9],[9,5,10,6]]},
  {name:'Interception',smooth:true,noForest:true,routes:[[[-1,-0.6],[3,2],[7,4.4],[9.9,5.9],[12,5],[12,3],[12,-0.6]],[[24.6,-0.6],[21,2],[17,4.4],[14.1,5.9],[12,5],[12,3],[12,-0.6]],[[-1,14.6],[3,12.6],[7,10.8],[9.9,10.1],[12,11],[14.1,10.1],[15,8],[14.1,5.9],[12,5],[12,3],[12,-0.6]],[[24.6,14.6],[21,12.6],[17,10.8],[14.1,10.1],[12,11],[9.9,10.1],[9,8],[9.9,5.9],[12,5],[12,3],[12,-0.6]]].map(P=>P.map(([x,y])=>[x*T+T/2,y*T+T/2])),walls:[[10,0,11,4],[13,0,14,4]],waterRects:[[2,3,3,11],[20,2,21,10],[6,7,7,8],[17,7,18,7]]},
- {name:"Sniper's Plains",noForest:true,noTrees:true,routes:[[[-1,7],[24.6,7]],[[-1,7],[3,7],[3,2],[20,2],[20,7],[24.6,7]],[[-1,7],[3,7],[3,12],[17,12],[17,7],[24.6,7]]].map(P=>P.map(([x,y])=>[x*T+T/2,y*T+T/2]))}
+ {name:"Sniper's Plains",noForest:true,noTrees:true,routes:[[[-1,7],[24.6,7]],[[-1,7],[3,7],[3,2],[20,2],[20,7],[24.6,7]],[[-1,7],[3,7],[3,12],[17,12],[17,7],[24.6,7]]].map(P=>P.map(([x,y])=>[x*T+T/2,y*T+T/2]))},
+ {name:'Infinity',smooth:true,noForest:true,waterRects:[[3,3,6,5],[16,2,19,3]],pts:[[501,620],[501,564],[263,387],[155,304],[77,222],[60,149],[107,94],[191,60],[305,67],[423,111],[482,176],[590,232],[704,260],[811,237],[883,188],[900,105],[841,50],[721,55],[626,94],[543,144],[465,193],[370,293],[269,387],[155,481],[66,570],[66,620]]}
 ];
 let routes=[],water=new Set(),walls=new Set(),mgs=[],aimMode=false;
 function nearSpot(x,y){let b=null,m=1e9;for(const p of samples){const d=(p.x-x)**2+(p.y-y)**2;if(d<m){m=d;b=p}}return b?{x:b.x,y:b.y}:{x,y}}
@@ -442,7 +443,7 @@ function drawDesert(g,rnd){
  for(let i=0;i<40;i++){const tx=Math.floor(rnd()*COLS),ty=Math.floor(rnd()*ROWS);if(tx>=COLS-2||pathTiles.has(tx+','+ty)||water.has(tx+','+ty)||blocked.has(tx+','+ty))continue;if(blocked.size>22)break;blocked.add(tx+','+ty);(rnd()>.45?cactus:rock)(g,tx*T+T/2,ty*T+T/2,rnd)}
  const e=pts[pts.length-1];castleAt(g,e)}
 let heli=null;
-function castleAt(g,e){heli=e.y<0?{x:e.x,y:46,a:0}:{x:W-38,y:Math.max(46,Math.min(H-46,e.y)),a:Math.PI/2};drawHeli(g,heli,false)}
+function castleAt(g,e){heli=e.y<0?{x:e.x,y:46,a:0}:e.y>H?{x:Math.max(46,Math.min(W-46,e.x)),y:H-46,a:0}:{x:W-38,y:Math.max(46,Math.min(H-46,e.y)),a:Math.PI/2};drawHeli(g,heli,false)}
 // Transport helicopter on a helipad (the thing you defend). Rotors are drawn live in render.
 function drawHeli(g,h,rotors,now=0){g.save();g.translate(h.x,h.y);
  if(!rotors){g.fillStyle='#4a4f55';g.beginPath();g.arc(0,0,40,0,7);g.fill();g.strokeStyle='#f2c84a';g.lineWidth=3;g.beginPath();g.arc(0,0,35,0,7);g.stroke();
@@ -456,7 +457,7 @@ function drawHeli(g,h,rotors,now=0){g.save();g.translate(h.x,h.y);
  else{for(const cx of[-30,26]){const r=now*22+(cx>0?.5:0);g.strokeStyle='rgba(30,30,30,.75)';g.lineWidth=3;g.beginPath();for(let k=0;k<3;k++){const a=r+k*Math.PI*2/3;g.moveTo(cx,0);g.lineTo(cx+Math.cos(a)*30,Math.sin(a)*30)}g.stroke();
   g.fillStyle='rgba(40,40,40,.12)';g.beginPath();g.arc(cx,0,30,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(cx,0,3,0,7);g.fill()}}
  g.restore()}
-function nearCastle(x,y){const e=pts[pts.length-1];return e.y<0?Math.abs(x*T+T/2-e.x)<=50&&y<=1:x>=COLS-2&&Math.abs(y*T+T/2-e.y+20)<=60}
+function nearCastle(x,y){const e=pts[pts.length-1];return e.y>H?Math.abs(x*T+T/2-Math.max(46,Math.min(W-46,e.x)))<=50&&y>=ROWS-2:e.y<0?Math.abs(x*T+T/2-e.x)<=50&&y<=1:x>=COLS-2&&Math.abs(y*T+T/2-e.y+20)<=60}
 function cactus(g,x,y){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x+4,y+14,12,4,0,0,7);g.fill();g.strokeStyle='#3f8a3a';g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(x,y+14);g.lineTo(x,y-14);g.stroke();g.lineWidth=6;g.beginPath();g.moveTo(x-1,y+2);g.lineTo(x-10,y+2);g.lineTo(x-10,y-8);g.moveTo(x+1,y-2);g.lineTo(x+9,y-2);g.lineTo(x+9,y-11);g.stroke();g.strokeStyle='#62ad55';g.lineWidth=2;g.beginPath();g.moveTo(x-1.5,y+12);g.lineTo(x-1.5,y-13);g.stroke();g.fillStyle='#ff6f8a';g.beginPath();g.arc(x,y-17,3,0,7);g.fill()}
 function rock(g,x,y,rnd){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x+3,y+10,16,5,0,0,7);g.fill();g.fillStyle='#9a7a5a';g.beginPath();g.moveTo(x-15,y+9);g.lineTo(x-11,y-6);g.lineTo(x-2,y-12);g.lineTo(x+9,y-8);g.lineTo(x+15,y+9);g.fill();g.fillStyle='#b8987a';g.beginPath();g.moveTo(x-11,y-6);g.lineTo(x-2,y-12);g.lineTo(x+2,y-2);g.lineTo(x-8,y+2);g.fill()}
 function tree(g,x,y){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x+3,y+12,15,6,0,0,7);g.fill();g.fillStyle='#6b4a2a';g.fillRect(x-3,y+2,6,12);
@@ -806,7 +807,7 @@ window.claude?.hot?.snapshot?.(()=>last||{});
 function start(d){S=fresh();loadMap(0);let saved=d&&d.towers?d:null;if(!saved){try{saved=JSON.parse(localStorage.getItem('meadow-td')||'null')}catch(e){}}
  if(saved&&!saved.done&&Array.isArray(saved.towers)){S.gold=saved.gold|0;S.lives=saved.lives|0||20;S.wave=saved.wave|0;S.endless=!!saved.endless;const mi=saved.map??1;if(MAPS[mi])loadMap(mi);S.towers=saved.towers.filter(t=>TOWERS[t.t]&&!pathTiles.has(t.x+','+t.y)&&!blocked.has(t.x+','+t.y)).map(t=>({...t,cd:0,ang:-.6}));S.saveGold=S.gold}
  buildHome();$('mapSel').value=mapI;save();ui();showHome();requestAnimationFrame(loop)}
-const BLURB=['A twisty track with loops that cross over','The classic winding meadow path','The track splits in two and joins again','Desert loops full of blast craters','A spiral across the river, with walls','A pyramid of paths with splits at every corner','Four starts in the corners meet at a ring in the middle','Open plains where the track splits three ways'];
+const BLURB=['A twisty track with loops that cross over','The classic winding meadow path','The track splits in two and joins again','Desert loops full of blast craters','A spiral across the river, with walls','A pyramid of paths with splits at every corner','Four starts in the corners meet at a ring in the middle','Open plains where the track splits three ways','A giant figure eight that crosses over itself twice'];
 function buildHome(){const cur=mapI;$('cards').innerHTML=MAPS.map((m,i)=>`<button class="card" id="card-${i}" data-i="${i}"><canvas width="480" height="300"></canvas><b>${i+1}. ${m.name}</b><small>${BLURB[i]||''}</small></button>`).join('');
  MAPS.forEach((m,i)=>{loadMap(i);const c=$('card-'+i).querySelector('canvas').getContext('2d');c.drawImage(bg,0,0,480,300)});loadMap(cur);
  $('cards').querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{if(isGuest())netLeave();const hostNow=NET.wantHost;loadMap(+b.dataset.i);reset(mode==='sand');$('mapSel').value=mapI;$('home').classList.remove('on');toast(mode==='sand'?`Sandbox on ${MAPS[mapI].name}: build anything!`:`Wave 1 on ${MAPS[mapI].name}: build some towers!`);if(hostNow)startHost();else if(NET.role==='host'){netResetGold();netSendCfg();netSendTowers(true)}}));
