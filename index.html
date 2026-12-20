@@ -59,7 +59,7 @@ h1{font:400 clamp(30px,5vw,46px)/1.05 "Lilita One",sans-serif;margin:0;color:var
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
 .stat{background:var(--panel);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 .stat i{font-style:normal;font-size:13px;color:var(--soft);font-weight:600}
-.game{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
 @media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
 .left{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:start}
 .under{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start}.under:has(#abil[hidden]){grid-template-columns:minmax(0,1fr)}
@@ -67,12 +67,17 @@ h1{font:400 clamp(30px,5vw,46px)/1.05 "Lilita One",sans-serif;margin:0;color:var
 .under .paths{grid-template-columns:repeat(3,minmax(0,1fr))}.under .aims{grid-template-columns:repeat(6,minmax(0,1fr))}
 .board{align-self:start;position:relative;border:8px solid var(--wood);border-radius:14px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25);background:#5d9b3c}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
-aside{display:flex;flex-direction:column;gap:12px}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+#buildBox{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}#buildBox .shop{overflow-y:auto;min-height:0;padding-right:2px;scrollbar-width:thin}
 .box{background:var(--panel);border-radius:14px;padding:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
 .box h2{font:400 20px/1.1 "Lilita One",sans-serif;margin:0 0 8px;color:var(--gold)}
-.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:5px}
 .shop .cat{grid-column:1/-1;margin:6px 0 -2px;font:400 15px/1 "Lilita One",sans-serif;letter-spacing:.5px;padding:5px 8px;border-radius:8px;color:#fff}
 .shop .cat:first-child{margin-top:0}
+.shop{display:block}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.shop .tab{grid-column:auto;margin:0;min-height:30px;font:400 13px/1 "Lilita One",sans-serif;padding:4px 2px;opacity:.55;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.shop .tab[aria-selected=true]{opacity:1;outline:2px solid #fff;outline-offset:-2px}
+.catG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:5px}.catG[hidden]{display:none}
 .tw.supT{box-shadow:inset 0 0 0 2px #f2c84a,inset 0 -3px 0 rgba(0,0,0,.3)}.tw.supT small{color:#ffe08a}
 .cat.gun{background:#5e6b34}.tw.gun{background:linear-gradient(160deg,#76843f,#4f5a2a)}
 .cat.boom{background:#a3402c}.tw.boom{background:linear-gradient(160deg,#bf5a35,#7e2f20)}
@@ -81,13 +86,14 @@ aside{display:flex;flex-direction:column;gap:12px}
 .cat.wat{background:#1f8a8a}.tw.wat{background:linear-gradient(160deg,#2aa6a0,#16615f)}
 .tw.sup small{color:#fff3c4}.cat.trap{background:#7a5a30}.tw.trap{background:linear-gradient(160deg,#94703f,#5a3f1e)}
 .cat.sup{background:#a88320}.tw.sup{background:linear-gradient(160deg,#c9a13a,#7d6014)}
-@media(max-width:900px){.shop{grid-template-columns:repeat(5,minmax(0,1fr))}aside{display:grid;grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.catG{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}aside{display:grid;grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.catG{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 button{font:800 15px/1.2 Nunito,sans-serif;color:var(--ink);border:0;border-radius:10px;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tw{background:var(--wood);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
-.tw canvas{width:40px;height:40px;pointer-events:none}
-.tw small{font-size:13px;color:var(--gold)}
+.tw canvas{width:32px;height:32px;pointer-events:none}
+.tw small{font-size:11px;color:var(--gold)}
+.shop .tw{font-size:12px;line-height:1.1;padding:4px 2px 6px;min-height:0;border-radius:8px;text-align:center}
 .tw[aria-pressed=true]{outline:3px solid var(--gold);filter:brightness(1.25)}
 .tw:disabled{opacity:.45;cursor:not-allowed}
 .go{background:#e8572a;font:400 22px/1 "Lilita One",sans-serif;width:100%;padding:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
@@ -173,15 +179,15 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
       <div class="gifts"><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button><button data-n="250">250</button></div>
     </div>
     <div class="box">
-      <h2>Build</h2>
-      <div class="shop" id="shop"></div>
-    </div>
-    <div class="box">
       <button class="go" id="go">Send wave 1</button>
       <div class="row">
         <button id="speed" aria-pressed="false">Speed 1×</button>
         <button id="auto" aria-pressed="false">Auto waves</button>
       </div>
+    </div>
+    <div class="box" id="buildBox">
+      <h2>Build</h2>
+      <div class="shop" id="shop"></div>
     </div>
     <div class="box" id="sbx" hidden>
       <h2>Sandbox</h2>
@@ -588,7 +594,9 @@ function drawEnemy(g,e,now){const d=ENEMIES[e.type],p=e.p,r=d.r,bob=Math.sin(now
 const shop=$('shop');
 const CATS=[{n:'Guns',c:'gun',ids:['archer','sniper','minigun','heli','sgun']},{n:'Explosives',c:'boom',ids:['cannon','mortar','missile','air','sboom']},{n:'Elements',c:'elem',ids:['frost','flame','poison','glue','selem']},{n:'Tech',c:'tech',ids:['tesla','laser','beam','saw','stech']},{n:'Water',c:'wat',ids:['jet','ship','swat']},{n:'Support',c:'sup',ids:['mine','spike','ssup']}];
 const tIdx=id=>TOWERS.findIndex(t=>t.id===id);
-shop.innerHTML=CATS.map(C=>`<h3 class="cat ${C.c}">${C.n}</h3>`+C.ids.map(tIdx).filter(i=>i>=0).map(i=>{const t=TOWERS[i];return`<button class="tw ${C.c}${t.sup?' supT':''}" id="buy-${t.id}" data-i="${i}" aria-pressed="false" title="${t.desc}"><canvas width="88" height="88"></canvas>${t.name}<small>${t.cost} gold · ${KEYS[i]}</small></button>`}).join('')).join('');
+shop.innerHTML=`<div class="tabs" role="tablist">`+CATS.map((C,k)=>`<button class="tab cat ${C.c}" role="tab" data-k="${k}" aria-selected="${k===0}">${C.n}</button>`).join('')+`</div>`+CATS.map((C,k)=>`<div class="catG" data-k="${k}" role="tabpanel"${k?' hidden':''}>`+C.ids.map(tIdx).filter(i=>i>=0).map(i=>{const t=TOWERS[i];return`<button class="tw ${C.c}${t.sup?' supT':''}" id="buy-${t.id}" data-i="${i}" aria-pressed="false" title="${t.desc}"><canvas width="88" height="88"></canvas>${t.name}<small>${t.cost} gold · ${KEYS[i]}</small></button>`}).join('')+`</div>`).join('');
+function showCat(k){shop.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.k===k));shop.querySelectorAll('.catG').forEach(g=>g.hidden=+g.dataset.k!==k)}
+shop.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showCat(+b.dataset.k)));
 shop.querySelectorAll('.tw').forEach(b=>{const t=TOWERS[b.dataset.i],g=b.querySelector('canvas').getContext('2d');g.scale(2,2);drawTower(g,t,22,20,0,-.6);b.addEventListener('click',()=>choose(+b.dataset.i))});
 function trackSpots(tw,r){const cx=tw.x*T+T/2,cy=tw.y*T+T/2,L=[];for(const k of pathTiles){const[a,b]=k.split(',').map(Number),px=a*T+T/2,py=b*T+T/2;if(Math.hypot(px-cx,py-cy)<=r+T*.3&&(!walls.size||sees(cx,cy,{x:px,y:py})))L.push([px,py])}return L}
 function throwSpike(tw,s,cx,cy,big){const L=trackSpots(tw,s.range);if(!L.length)return false;const[px,py]=L[Math.floor(Math.random()*L.length)],tx=px+(Math.random()-.5)*16,ty=py+(Math.random()-.5)*16;
@@ -622,7 +630,7 @@ function drawElim(g,x,y,a,now,tw){g.save();g.translate(x,y);
  const pu=.7+Math.sin(now*6)*.3;g.fillStyle=`rgba(255,${60+pu*80},40,1)`;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,0,3+pu*1.5,0,7);g.fill();
  g.fillStyle='#f2c84a';g.font='400 11px "Lilita One",sans-serif';g.textAlign='center';g.fillText('ELIMINATOR',0,48);g.restore()}
 function placeTower(i,x,y){const t=TOWERS[i];if(!free(x,y)||S.gold<t.cost)return null;sfx('place');S.gold-=t.cost;const n={t:i,x,y,lv:0,cd:0,ang:-.6,spent:t.cost,own:NET.cur||'h'};if(t.id==='minigun'||t.id==='beam')n.spot=nearSpot(x*T+T/2,y*T+T/2);S.towers.push(n);puff(x*T+T/2,y*T+T/2,'#d8c9a8');return n}
-function choose(i){pick=pick===i?null:i;sel=null;ui()}
+function choose(i){pick=pick===i?null:i;sel=null;if(pick!=null){const k=CATS.findIndex(C=>C.ids.includes(TOWERS[pick].id));if(k>=0)showCat(k)}ui()}
 
 // Stats per tower
 const st=tw=>{const t=TOWERS[tw.t],L=tw.lv,b=L?UPS[t.id][tw.br||0].m:{},f=k=>1+(b[k]||0)*L;
@@ -1007,6 +1015,7 @@ $('cont').addEventListener('click',()=>$('home').classList.remove('on'));
 $('homeB').addEventListener('click',()=>{sel=pick=null;ui();showHome()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+(()=>{const bd=document.querySelector('.board'),as=document.querySelector('aside');const fit=()=>{if(innerWidth<=900){as.style.maxHeight='';return}const h=Math.max(bd.offsetHeight,420);as.style.maxHeight=h+'px'};new ResizeObserver(fit).observe(bd);addEventListener('resize',fit);fit()})();
 </script>
 </body>
 </html>
