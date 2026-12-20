@@ -73,6 +73,7 @@ aside{display:flex;flex-direction:column;gap:12px}
 .shop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .shop .cat{grid-column:1/-1;margin:6px 0 -2px;font:400 15px/1 "Lilita One",sans-serif;letter-spacing:.5px;padding:5px 8px;border-radius:8px;color:#fff}
 .shop .cat:first-child{margin-top:0}
+.tw.supT{box-shadow:inset 0 0 0 2px #f2c84a,inset 0 -3px 0 rgba(0,0,0,.3)}.tw.supT small{color:#ffe08a}
 .cat.gun{background:#5e6b34}.tw.gun{background:linear-gradient(160deg,#76843f,#4f5a2a)}
 .cat.boom{background:#a3402c}.tw.boom{background:linear-gradient(160deg,#bf5a35,#7e2f20)}
 .cat.elem{background:#2f7fa8}.tw.elem{background:linear-gradient(160deg,#3f97c4,#225d80)}
@@ -288,7 +289,13 @@ const TOWERS=[
  {id:'spike',name:'Spike trap',cost:70,range:75,rate:1.7,dmg:18,pierce:5,col:'#6a5a44',desc:'Throws piles of spikes onto the track. Each pile hurts the next few enemies that drive over it.'},
  {id:'heli',name:'Attack heli',cost:230,range:105,rate:.3,dmg:7,multi:1,leash:150,col:'#3f5a2e',desc:'An attack helicopter flies out from its pad to chase enemies and shoot them. It flies over walls.'},
  {id:'beam',name:'Laser beam',cost:200,range:5000,rate:.1,dmg:3,splash:9,col:'#3a3f48',desc:'Fires a nonstop laser beam at a spot you pick. It burns every enemy along the line. Tap Set target spot, then tap the map.'},
- {id:'elim',name:'The Eliminator',cost:0,range:99999,rate:.2,dmg:400,hidden:true,col:'#2a1a1a',desc:'The ultimate 2x2 fortress, made from one Ultra of every tower. It blasts enemies anywhere on the map with lasers and missile salvos.'}
+ {id:'elim',name:'The Eliminator',cost:0,range:99999,rate:.2,dmg:400,hidden:true,col:'#2a1a1a',desc:'The ultimate 2x2 fortress, made from one Ultra of every tower. It blasts enemies anywhere on the map with lasers and missile salvos.'},
+ {id:'sgun',name:'Gatling Fortress',cost:1400,range:165,rate:.12,dmg:14,multi:3,sup:true,col:'#5e6b34',desc:'SUPER GUN. Six spinning barrels spray bullets at 3 enemies at once.'},
+ {id:'sboom',name:'Doom Cannon',cost:1600,range:230,rate:2.2,dmg:170,splash:90,multi:2,sup:true,col:'#a3402c',desc:'SUPER EXPLOSIVE. Lobs two giant shells that flatten whole groups.'},
+ {id:'selem',name:'Storm Spire',cost:1500,range:135,rate:.5,dmg:22,poison:6,sup:true,col:'#2f7fa8',desc:'SUPER ELEMENT. Lightning, ice and poison hit every enemy around it and slow them down.'},
+ {id:'stech',name:'Ion Cannon',cost:1700,range:270,rate:.35,dmg:90,chain:5,sup:true,col:'#6a3fa0',desc:'SUPER TECH. An ion blast that jumps between 5 enemies.'},
+ {id:'swat',name:'Battleship',cost:1500,range:310,rate:.9,dmg:70,splash:30,multi:4,water:true,sup:true,col:'#1f8a8a',desc:'SUPER WATER. A huge warship that fires 4 big guns at once. Goes on water.'},
+ {id:'ssup',name:'Command Center',cost:1300,range:150,rate:1,dmg:0,income:120,sup:true,col:'#a88320',desc:'SUPER SUPPORT. Earns gold every wave and makes every tower in its range attack 30% faster.'}
 ];
 // Three upgrade paths per tower; the first upgrade picks one. Values are added per level (rate is negative = faster).
 const UPS={
@@ -311,6 +318,12 @@ const UPS={
  spike:[{n:'Razor spikes',d:'Spikes hurt a lot more',m:{dmg:.6}},{n:'Big piles',d:'Each pile lasts for more enemies',m:{pierce:2}},{n:'Fast throw',d:'Throws piles much faster',m:{rate:-.22}}],
  beam:[{n:'Hot beam',d:'Burns much hotter',m:{dmg:.6}},{n:'Wide beam',d:'A much thicker beam that hits more enemies',m:{splash:.45}},{n:'Overcharge',d:'Burns faster',m:{rate:-.15}}],
  elim:[{n:'Eliminator',d:'',m:{}},{n:'Eliminator',d:'',m:{}},{n:'Eliminator',d:'',m:{}}],
+ sgun:[{n:'Depleted rounds',d:'Much more damage',m:{dmg:.5}},{n:'More barrels',d:'Shoots one more enemy at once',m:{multi:1}},{n:'Spin up',d:'Shoots even faster',m:{rate:-.15}}],
+ sboom:[{n:'Mega shells',d:'Much more damage',m:{dmg:.5}},{n:'Shockwave',d:'Much bigger blasts',m:{splash:.25}},{n:'Twin barrels',d:'Fires one more shell',m:{multi:1}}],
+ selem:[{n:'Thunder',d:'Much more damage',m:{dmg:.6}},{n:'Big storm',d:'Reaches further',m:{range:.2}},{n:'Toxic rain',d:'Much stronger poison',m:{pois:.8}}],
+ stech:[{n:'Overload',d:'Much more damage',m:{dmg:.5}},{n:'Arc network',d:'Jumps to 2 more enemies',m:{chain:2}},{n:'Fast cycle',d:'Fires faster',m:{rate:-.15}}],
+ swat:[{n:'Big guns',d:'Much more damage',m:{dmg:.5}},{n:'Extra turrets',d:'Fires one more shell',m:{multi:1}},{n:'Radar',d:'Shoots much further',m:{range:.25}}],
+ ssup:[{n:'Treasury',d:'Earns much more gold',m:{income:.5}},{n:'Big signal',d:'Helps towers further away',m:{range:.25}},{n:'Bank vault',d:'Also pays 5% of your gold each wave (up to 60)',m:{interest:.05}}],
  heli:[{n:'Rocket pods',d:'Also fires 2 more homing rockets every few seconds',m:{bombs:2}},{n:'Twin guns',d:'Shoots one more enemy at once',m:{multi:1}},{n:'Fast rotors',d:'Shoots faster and flies further',m:{rate:-.15,leash:.2}}],
  missile:[{n:'Warheads',d:'Bigger, deadlier explosions',m:{dmg:.5,splash:.25}},{n:'Missile pods',d:'Fires one more missile each time',m:{multi:1}},{n:'Quick launch',d:'Launches much faster',m:{rate:-.2}}]
 };
@@ -363,7 +376,7 @@ const SND=(()=>{let ac=null,master=null,noise=null,muted=localStorage.getItem('w
  const GAP={minigun:.05,saw:.12,flame:.12,laser:.07,kill:.05,archer:.04,air:.05,splat:.06,smallboom:.06,boom:.1,jet:.12};
  return{play(k){if(muted||!ac||document.hidden)return;const now=performance.now()/1000,gp=GAP[k]??.03;if(last[k]&&now-last[k]<gp)return;last[k]=now;try{FX[k]?.()}catch(e){console.warn('sfx',k,e)}},
   get muted(){return muted},toggle(){muted=!muted;localStorage.setItem('wd-mute',muted?'1':'0');init();return muted}}})();
-const sfx=k=>SND.play(k);
+const sfx=k=>SND.play({sgun:'minigun',sboom:'cannon',selem:'tesla',stech:'tesla',swat:'ship'}[k]||k);
 document.getElementById('abAll').addEventListener('click',()=>useAll());
 document.getElementById('elimB').addEventListener('click',()=>{elimMode=!elimMode;pick=null;sel=null;if(elimMode)toast('Tap where the top-left corner of the Eliminator should go');ui()});
 {const mb=document.getElementById('muteB');const upd=()=>{mb.textContent=SND.muted?'Sound off':'Sound on';mb.setAttribute('aria-pressed',SND.muted)};upd();mb.addEventListener('click',()=>{SND.toggle();upd();sfx('click')})}
@@ -391,7 +404,7 @@ function useAbility(tw){if(!tw)return;const t=TOWERS[tw.t],A=abil(t);if(tw.lv<3|
 function useAll(){const L=S.towers.filter(t=>t.lv>=3&&!(t.acd>0)&&(typeof mine!=='function'||mine(t)));if(!L.length){toast('No abilities ready');return}for(const t of L)useAbility(t);toast(`${L.length} abilit${L.length===1?'y':'ies'} used!`)}
 function abilBox(){const L=S.towers.filter(t=>t.lv>=3);$('abil').hidden=!L.length;{const n=L.filter(t=>!(t.acd>0)&&(typeof mine!=='function'||mine(t))).length,b=$('abAll');b.disabled=!n;b.textContent=n?`Use all abilities (${n})`:'All abilities recharging'}$('abilList').innerHTML=L.map((tw,i)=>{const t=TOWERS[tw.t],A=abil(t),r=!(tw.acd>0);return`<button data-i="${S.towers.indexOf(tw)}" class="${r?'ready':''}" ${r?'':'disabled'}><b>${A.n}</b><small>${t.name} · ${r?'Ready':Math.ceil(tw.acd)+'s'}</small></button>`}).join('');
  $('abilList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>useAbility(S.towers[+b.dataset.i])))}
-const KEYS=['1','2','3','4','5','6','7','8','9','0','-','q','w','e','r','t','y','i','o','p'];
+const KEYS=['1','2','3','4','5','6','7','8','9','0','-','q','w','e','r','t','y','i','o','p','','a','d','f','g','h','j'];
 const ENEMIES={
  slime:{hp:32,speed:48,reward:5,r:12,col:'#6b7d3a',name:'Soldier'},
  beetle:{hp:22,speed:92,reward:6,r:12,col:'#a8915e',name:'Motorbike'},
@@ -498,7 +511,8 @@ function drawTower(g,t,x,y,lv,ang,sc=1,br=0){
  if(lv>=6){const tt=performance.now()/1400;g.strokeStyle=lv>=7?'rgba(255,255,255,.95)':'rgba(255,210,80,.9)';g.lineWidth=2.5;g.setLineDash([6,5]);g.lineDashOffset=-tt*30;g.beginPath();g.arc(0,0,27,0,7);g.stroke();g.setLineDash([])}
  if(lv>=5){const tt=performance.now()/700,nS=lv>=7?8:lv>=6?6:4;g.fillStyle=lv>=7?'#8ff4ff':lv>=6?'#ffd84a':'#fff';for(let i=0;i<nS;i++){const q=tt+i*Math.PI*2/nS;g.save();g.translate(Math.cos(q)*23,Math.sin(q)*23);g.rotate(Math.PI/4);g.fillRect(-2.2,-2.2,4.4,4.4);g.restore()}}
  if(t.water){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(0,4,19,9,0,0,7);g.fill();flag(g,lv,br);g.rotate(ang||0);
-  if(t.id==='ship'){g.fillStyle='#5d666f';g.beginPath();g.moveTo(18,0);g.quadraticCurveTo(8,-10,-14,-9);g.lineTo(-14,9);g.quadraticCurveTo(8,10,18,0);g.fill();g.fillStyle='#8a939c';g.fillRect(-8,-5,12,10);g.fillStyle='#3a4048';g.beginPath();g.arc(8,0,4,0,7);g.fill();g.fillRect(8,-1.5,10,3);g.fillStyle='#9fc6d8';g.fillRect(-6,-3,3,6)}
+  if(t.id==='swat'){g.fillStyle='#4a525a';g.beginPath();g.moveTo(22,0);g.quadraticCurveTo(12,-12,-18,-11);g.lineTo(-18,11);g.quadraticCurveTo(12,12,22,0);g.fill();g.strokeStyle='#f2c84a';g.lineWidth=1.5;g.stroke();g.fillStyle='#7a838c';g.fillRect(-8,-6,10,12);for(const x of[-14,10]){g.fillStyle='#2e343a';g.beginPath();g.arc(x,0,4,0,7);g.fill();g.fillRect(x,-1.5,9,3)}}
+  else if(t.id==='ship'){g.fillStyle='#5d666f';g.beginPath();g.moveTo(18,0);g.quadraticCurveTo(8,-10,-14,-9);g.lineTo(-14,9);g.quadraticCurveTo(8,10,18,0);g.fill();g.fillStyle='#8a939c';g.fillRect(-8,-5,12,10);g.fillStyle='#3a4048';g.beginPath();g.arc(8,0,4,0,7);g.fill();g.fillRect(8,-1.5,10,3);g.fillStyle='#9fc6d8';g.fillRect(-6,-3,3,6)}
   else{g.fillStyle='#e04a3a';g.beginPath();g.arc(0,0,12,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,0,8,0,7);g.fill();g.fillStyle='#3aa0e0';g.fillRect(0,-3,16,6);g.fillStyle='#1f6fa8';g.beginPath();g.arc(0,0,5,0,7);g.fill()}
   g.restore();return}
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(2,12,17,7,0,0,7);g.fill();
@@ -512,6 +526,12 @@ function drawTower(g,t,x,y,lv,ang,sc=1,br=0){
  if(t.id==='air'){g.fillStyle='#3a3f48';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.strokeStyle='#ffd84a';g.lineWidth=2;g.beginPath();g.arc(0,0,8,0,7);g.stroke();g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',0,1);g.textBaseline='alphabetic';if(sc!==1)drawPlane(g,4,-6,-.6,0,0,.7);g.restore();return}
  if(t.id==='mine'){for(const[x,y,w]of[[-12,-4,12],[1,-4,11],[-6,-15,12]]){g.fillStyle='#8a6a3a';g.fillRect(x,y,w,10);g.strokeStyle='#5a4220';g.lineWidth=1.5;g.strokeRect(x,y,w,10);g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+10);g.stroke()}g.fillStyle='#ffc83d';g.beginPath();g.arc(9,-10,4,0,7);g.fill();g.fillStyle='#a07a1e';g.font='bold 6px sans-serif';g.textAlign='center';g.fillText('$',9,-8);g.restore();return}
  g.rotate(ang||0);
+ if(t.sup&&!t.water){g.strokeStyle='#f2c84a';g.lineWidth=2.5;g.beginPath();g.arc(0,2,17,0,7);g.stroke()}
+ if(t.id==='sgun'){g.fillStyle='#2e3238';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle='#1a1c20';for(let i=0;i<6;i++){const a=i/6*Math.PI*2+performance.now()/60;g.fillRect(6,Math.sin(a)*4-1,16,2.2)}g.fillStyle='#5e6b34';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#f2c84a';g.beginPath();g.arc(0,0,2.5,0,7);g.fill()}
+ if(t.id==='sboom'){g.fillStyle='#3a2a22';g.beginPath();g.arc(0,0,12,0,7);g.fill();g.fillStyle='#222';g.fillRect(0,-7,22,14);g.fillStyle='#a3402c';g.beginPath();g.arc(0,0,8,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(20,0,5,0,7);g.fill()}
+ if(t.id==='selem'){g.fillStyle='#1d4a66';g.beginPath();g.moveTo(0,-18);g.lineTo(9,6);g.lineTo(-9,6);g.closePath();g.fill();const pu=.6+Math.sin(performance.now()/150)*.4;g.fillStyle=`rgba(160,240,255,${pu})`;g.beginPath();g.arc(0,-8,6,0,7);g.fill();g.fillStyle='#9be05a';g.beginPath();g.arc(-6,4,2.5,0,7);g.fill();g.fillStyle='#ff8a3d';g.beginPath();g.arc(6,4,2.5,0,7);g.fill()}
+ if(t.id==='stech'){g.fillStyle='#2a1d40';g.beginPath();g.arc(0,0,12,0,7);g.fill();g.fillStyle='#6a3fa0';g.fillRect(0,-5,22,10);g.fillStyle='#d8b0ff';g.fillRect(4,-2,18,4);g.fillStyle='#fff';g.beginPath();g.arc(0,0,4+Math.sin(performance.now()/100),0,7);g.fill()}
+ if(t.id==='ssup'){g.fillStyle='#5a4a20';g.fillRect(-12,-10,24,20);g.fillStyle='#c9a13a';g.fillRect(-10,-8,20,16);g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('HQ',0,1);g.textBaseline='alphabetic';g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(8,-10);g.lineTo(8,-22);g.stroke();const r=performance.now()/400;g.strokeStyle='rgba(255,220,90,.8)';g.beginPath();g.arc(8,-22,4,r,r+2);g.stroke()}
  if(t.id==='archer'){g.fillStyle='#4a5a2a';g.beginPath();g.ellipse(0,0,7,9,0,0,7);g.fill();g.fillStyle='#2a2a2a';g.fillRect(2,3,15,3);g.fillStyle='#5b6b3a';g.beginPath();g.arc(0,0,6.5,0,7);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(-2,-2,2.5,0,7);g.fill()}
  if(t.id==='cannon'){g.fillStyle='#3a3f48';g.fillRect(0,-5,18,10);g.fillStyle='#222';g.fillRect(15,-6,4,12);g.fillStyle='#555b66';g.beginPath();g.arc(0,0,10,0,7);g.fill()}
  if(t.id==='frost'){g.fillStyle='#bfe9ff';for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,-3);g.lineTo(12,0);g.lineTo(0,3);g.fill()}g.fillStyle='#6cc6f0';g.beginPath();g.arc(0,0,6,0,7);g.fill()}
@@ -566,9 +586,9 @@ function drawEnemy(g,e,now){const d=ENEMIES[e.type],p=e.p,r=d.r,bob=Math.sin(now
 
 // Shop
 const shop=$('shop');
-const CATS=[{n:'Guns',c:'gun',ids:['archer','sniper','minigun','heli']},{n:'Explosives',c:'boom',ids:['cannon','mortar','missile','air']},{n:'Elements',c:'elem',ids:['frost','flame','poison','glue']},{n:'Tech',c:'tech',ids:['tesla','laser','beam','saw']},{n:'Water',c:'wat',ids:['jet','ship']},{n:'Support',c:'sup',ids:['mine','spike']}];
+const CATS=[{n:'Guns',c:'gun',ids:['archer','sniper','minigun','heli','sgun']},{n:'Explosives',c:'boom',ids:['cannon','mortar','missile','air','sboom']},{n:'Elements',c:'elem',ids:['frost','flame','poison','glue','selem']},{n:'Tech',c:'tech',ids:['tesla','laser','beam','saw','stech']},{n:'Water',c:'wat',ids:['jet','ship','swat']},{n:'Support',c:'sup',ids:['mine','spike','ssup']}];
 const tIdx=id=>TOWERS.findIndex(t=>t.id===id);
-shop.innerHTML=CATS.map(C=>`<h3 class="cat ${C.c}">${C.n}</h3>`+C.ids.map(tIdx).filter(i=>i>=0).map(i=>{const t=TOWERS[i];return`<button class="tw ${C.c}" id="buy-${t.id}" data-i="${i}" aria-pressed="false" title="${t.desc}"><canvas width="88" height="88"></canvas>${t.name}<small>${t.cost} gold · ${KEYS[i]}</small></button>`}).join('')).join('');
+shop.innerHTML=CATS.map(C=>`<h3 class="cat ${C.c}">${C.n}</h3>`+C.ids.map(tIdx).filter(i=>i>=0).map(i=>{const t=TOWERS[i];return`<button class="tw ${C.c}${t.sup?' supT':''}" id="buy-${t.id}" data-i="${i}" aria-pressed="false" title="${t.desc}"><canvas width="88" height="88"></canvas>${t.name}<small>${t.cost} gold · ${KEYS[i]}</small></button>`}).join('')).join('');
 shop.querySelectorAll('.tw').forEach(b=>{const t=TOWERS[b.dataset.i],g=b.querySelector('canvas').getContext('2d');g.scale(2,2);drawTower(g,t,22,20,0,-.6);b.addEventListener('click',()=>choose(+b.dataset.i))});
 function trackSpots(tw,r){const cx=tw.x*T+T/2,cy=tw.y*T+T/2,L=[];for(const k of pathTiles){const[a,b]=k.split(',').map(Number),px=a*T+T/2,py=b*T+T/2;if(Math.hypot(px-cx,py-cy)<=r+T*.3&&(!walls.size||sees(cx,cy,{x:px,y:py})))L.push([px,py])}return L}
 function throwSpike(tw,s,cx,cy,big){const L=trackSpots(tw,s.range);if(!L.length)return false;const[px,py]=L[Math.floor(Math.random()*L.length)],tx=px+(Math.random()-.5)*16,ty=py+(Math.random()-.5)*16;
@@ -581,7 +601,7 @@ function beamEnd(tw){const cx=tw.x*T+T/2,cy=tw.y*T+T/2,sp=tw.spot||{x:cx+1,y:cy}
  tw._bk=key;tw._be={ax:cx+Math.cos(a)*16,ay:cy+Math.sin(a)*16,bx:x,by:y,a};return tw._be}
 const segDist=(px,py,b)=>{const vx=b.bx-b.ax,vy=b.by-b.ay,l2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((px-b.ax)*vx+(py-b.ay)*vy)/l2));return Math.hypot(px-(b.ax+vx*t),py-(b.ay+vy*t))};
 let elimMode=false;const EI=()=>TOWERS.findIndex(t=>t.id==='elim');
-const ultraKinds=()=>TOWERS.filter(t=>!t.hidden);
+const ultraKinds=()=>TOWERS.filter(t=>!t.hidden&&!t.sup);
 function ultrasOwned(own){const have=new Set(S.towers.filter(t=>(t.mega|0)>=2&&!isBig(t)&&(own==null||(t.own||'h')===own)).map(t=>TOWERS[t.t].id));return ultraKinds().filter(t=>have.has(t.id)).length}
 function elimFree(x,y,own){const kill=new Set();for(const t of ultraKinds()){const u=S.towers.find(o=>TOWERS[o.t].id===t.id&&(o.mega|0)>=2&&(own==null||(o.own||'h')===own));if(u)kill.add(u)}
  for(let dx=0;dx<2;dx++)for(let dy=0;dy<2;dy++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=COLS||Y>=ROWS||pathTiles.has(X+','+Y)||blocked.has(X+','+Y)||water.has(X+','+Y)||nearCastle(X,Y))return false;const o=towerAt(X,Y);if(o&&!kill.has(o))return false}return true}
@@ -606,8 +626,9 @@ function choose(i){pick=pick===i?null:i;sel=null;ui()}
 
 // Stats per tower
 const st=tw=>{const t=TOWERS[tw.t],L=tw.lv,b=L?UPS[t.id][tw.br||0].m:{},f=k=>1+(b[k]||0)*L;
- const r={dmg:t.dmg*(1+.2*L)*f('dmg'),range:t.range*(1+.05*L)*f('range')*(MAPS[mapI].range?.[t.id]||1),rate:t.rate*Math.max(.3,1+(b.rate||0)*L),splash:(t.splash||0)*f('splash'),chain:(t.chain||0)+(b.chain||0)*L,pois:(t.poison||0)*(1+.2*L)*f('pois'),freeze:(t.freeze||0)+(b.freeze||0)*L,slow:Math.min(.85,(t.slow||0)+(b.slow||0)*L),push:(t.push||0)*f('push'),multi:(t.multi||0)+(b.multi||0)*L,bombs:(t.bombs||0)+(b.bombs||0)*L,income:Math.round((t.income||0)*(1+.2*L)*f('income')),interest:(b.interest||0)*L,pierce:(t.pierce||0)+(b.pierce||0)*L,leash:(t.leash||0)*(1+.05*L)*f('leash')};return tw.mega>=2?megaUp(megaUp(r)):tw.mega?megaUp(r):r};
+ const r={dmg:t.dmg*(1+.2*L)*f('dmg'),range:t.range*(1+.05*L)*f('range')*(MAPS[mapI].range?.[t.id]||1),rate:t.rate*Math.max(.3,1+(b.rate||0)*L),splash:(t.splash||0)*f('splash'),chain:(t.chain||0)+(b.chain||0)*L,pois:(t.poison||0)*(1+.2*L)*f('pois'),freeze:(t.freeze||0)+(b.freeze||0)*L,slow:Math.min(.85,(t.slow||0)+(b.slow||0)*L),push:(t.push||0)*f('push'),multi:(t.multi||0)+(b.multi||0)*L,bombs:(t.bombs||0)+(b.bombs||0)*L,income:Math.round((t.income||0)*(1+.2*L)*f('income')),interest:(b.interest||0)*L,pierce:(t.pierce||0)+(b.pierce||0)*L,leash:(t.leash||0)*(1+.05*L)*f('leash')};const out=tw.mega>=2?megaUp(megaUp(r)):tw.mega?megaUp(r):r;if(tw.buffed)out.rate*=.7;return out};
 const megaUp=r=>({...r,dmg:r.dmg*3,range:Math.min(r.range*1.25,r.range>=1000?r.range:9999),rate:r.rate*.7,splash:r.splash*1.3,chain:r.chain?r.chain+2:0,pois:r.pois*3,freeze:r.freeze*1.5,slow:r.slow?Math.min(.9,r.slow+.1):0,push:r.push*1.6,multi:r.multi?r.multi*2:0,bombs:r.bombs?r.bombs*2:0,income:r.income*3,interest:r.interest*1.5,pierce:r.pierce*2,leash:r.leash*1.3});
+const isMineT=t=>TOWERS[t.t].id==='mine'||TOWERS[t.t].id==='ssup';
 const mineGold=tw=>{const s=st(tw);return s.income+Math.min(60,Math.round(S.gold*s.interest))};
 const upCost=tw=>Math.round(TOWERS[tw.t].cost*(.75+.5*tw.lv));
 const sellVal=tw=>Math.round(tw.spent*.7);
@@ -685,11 +706,12 @@ function puff(x,y,c,n=10){for(let i=0;i<n;i++){const a=Math.random()*7,s=30+Math
 function hit(e,dmg){if(e.hp<=0)return;e.hp-=dmg;if(e.hp<=0){const d=ENEMIES[e.type];earn(d.reward);sfx(e.type==='doom'?'boom':'kill');floaters.push({x:e.p.x,y:e.p.y-10,t:`+${d.reward}`,life:.9});puff(e.p.x,e.p.y,d.col,14)}}
 function inRange(x,y,r){return S.enemies.filter(e=>e.hp>0&&e.dist>0&&Math.hypot(e.p.x-x,e.p.y-y)<=r)}
 function update(dt,now){
+ {const cc=S.towers.filter(t=>TOWERS[t.t].id==='ssup');for(const t of S.towers)t.buffed=TOWERS[t.t].id!=='ssup'&&cc.some(c=>Math.hypot(c.x-t.x,c.y-t.y)*T<=st(c).range)}
  if(S.active&&S.queue.length){S.spawnT-=dt;if(S.spawnT<=0){const q=S.queue.shift();spawn(q);S.spawnT=q.gap;if(!S.queue.length)ui()}}
  for(const e of S.enemies){const sp=ENEMIES[e.type].speed*(e.freezeT>0?0:e.slowT>0?1-e.slowF:1);e.slowT-=dt;e.freezeT-=dt;e.pushImm-=dt;e.immT-=dt;if(e.poisonT>0){e.poisonT-=dt;hit(e,e.poisonD*dt)}e.dist+=sp*dt;e.p=posAt(Math.max(0,e.dist),e.R||routes[e.r]||routes[0]);
   if(e.dist>=(e.R||routes[e.r]||routes[0]).total){e.hp=0;e.escaped=1;sfx('leak');if(!S.sandbox)S.lives-=e.type==='doom'?S.lives:e.type==='ogre'?5:1;toast('The enemy reached the helicopter!');if(S.lives<=0){S.lives=0;lose()}}}
  S.enemies=S.enemies.filter(e=>e.hp>0);
- for(const tw of S.towers){const t=TOWERS[tw.t],s=st(tw),cx=tw.x*T+T/2,cy=tw.y*T+T/2;tw.cd-=dt;if(tw.acd>0)tw.acd-=dt;if(tw.od>0){tw.od-=dt;tw.cd-=dt*2;if(tw.cd2!=null)tw.cd2-=dt*2}if(t.id==='mine')continue;
+ for(const tw of S.towers){const t=TOWERS[tw.t],s=st(tw),cx=tw.x*T+T/2,cy=tw.y*T+T/2;tw.cd-=dt;if(tw.acd>0)tw.acd-=dt;if(tw.od>0){tw.od-=dt;tw.cd-=dt*2;if(tw.cd2!=null)tw.cd2-=dt*2}if(t.id==='mine')continue;if(t.id==='ssup'){continue}
   if(t.id==='elim'){const C={x:cx+T/2,y:cy+T/2},live=S.enemies.filter(e=>e.hp>0&&e.dist>0);if(!live.length)continue;live.sort((a,b)=>b.hp-a.hp);tw.ang=Math.atan2(live[0].p.y-C.y,live[0].p.x-C.x);
    if(tw.cd<=0){tw.cd=s.rate;sfx('laser');for(const e of live.slice(0,6)){hit(e,s.dmg*(tw.od>0?2:1));beams.push({a:{x:C.x+Math.cos(tw.ang)*20,y:C.y+Math.sin(tw.ang)*20},b:{...e.p},life:.12,max:.12,c:'255,60,40',w:4})}}
    tw.cd2=(tw.cd2??3)-dt;if(tw.cd2<=0){tw.cd2=3;sfx('missile');for(let k=0;k<8;k++){const e=live[k%live.length],q=[[-26,-26],[26,-26],[-26,26],[26,26]][k%4];shots.push({kind:'missile',x:C.x+q[0],y:C.y+q[1],tg:e,dmg:1500,splash:70,spd:160,acc:300,sx:C.x,sy:C.y,tx:e.p.x,ty:e.p.y})}}
@@ -718,7 +740,12 @@ function update(dt,now){
   list.sort({first:(a,b)=>b.dist-a.dist,last:(a,b)=>a.dist-b.dist,strong:(a,b)=>b.hp-a.hp,weak:(a,b)=>a.hp-b.hp,close:(a,b)=>dd(a)-dd(b),far:(a,b)=>dd(b)-dd(a)}[mode]);const tg=list[0];
   const want=Math.atan2(tg.p.y-cy,tg.p.x-cx);tw.ang=want;
   if(tw.cd>0)continue;tw.cd=s.rate;sfx(t.id);
-  if(t.id==='sniper'){hit(tg,s.dmg);beams.push({a:{x:cx,y:cy},b:{...tg.p},life:.2,max:.2,c:'255,250,200',w:2});puff(tg.p.x,tg.p.y,'#fff',5)}
+  if(t.id==='sgun'){for(const e of list.slice(0,s.multi))shots.push({kind:'archer',x:cx+Math.cos(want)*18,y:cy+Math.sin(want)*18,tg:e,dmg:s.dmg,spd:720,sx:cx,sy:cy,tx:e.p.x,ty:e.p.y});tw.spin=(tw.spin||0)+1}
+  else if(t.id==='sboom'){for(let k=0;k<s.multi;k++){const e=list[k%list.length];shots.push({kind:'mortar',x:cx,y:cy,tg:e,dmg:s.dmg,splash:s.splash,spd:230+k*20,sx:cx,sy:cy,tx:e.p.x,ty:e.p.y})}}
+  else if(t.id==='selem'){for(const e of list){hit(e,s.dmg);e.slowF=Math.max(e.slowF||0,.5);e.slowT=2;e.poisonT=4;e.poisonD=Math.max(e.poisonD||0,s.pois);if(Math.random()<.08&&!(e.immT>0)&&e.type!=='doom'){e.freezeT=1;e.immT=2}}for(let k=0;k<Math.min(3,list.length);k++){const e=list[Math.floor(Math.random()*list.length)];bolts.push({a:{x:cx,y:cy-14},b:{...e.p},life:.2})}parts.push({x:cx,y:cy,vx:0,vy:0,life:.4,max:.4,c:'#9fe8ff',r:s.range*.15})}
+  else if(t.id==='stech'){let from={x:cx,y:cy},hl=[],cur=tg;for(let k=0;k<s.chain&&cur;k++){beams.push({a:from,b:{...cur.p},life:.2,max:.2,c:'200,120,255',w:5-k*.5});hit(cur,s.dmg*(k?0.8:1));puff(cur.p.x,cur.p.y,'#d8b0ff',5);hl.push(cur);from=cur.p;cur=S.enemies.filter(e=>e.hp>0&&!hl.includes(e)&&Math.hypot(e.p.x-from.x,e.p.y-from.y)<160).sort((a,b)=>Math.hypot(a.p.x-from.x,a.p.y-from.y)-Math.hypot(b.p.x-from.x,b.p.y-from.y))[0]}}
+  else if(t.id==='swat'){for(let k=0;k<s.multi;k++){const e=list[k%list.length];shots.push({kind:'ship',x:cx+(k-1.5)*6,y:cy,tg:e,dmg:s.dmg,splash:s.splash,spd:380,sx:cx,sy:cy,tx:e.p.x,ty:e.p.y})}}
+  else if(t.id==='sniper'){hit(tg,s.dmg);beams.push({a:{x:cx,y:cy},b:{...tg.p},life:.2,max:.2,c:'255,250,200',w:2});puff(tg.p.x,tg.p.y,'#fff',5)}
   else if(t.id==='laser'){hit(tg,s.dmg);beams.push({a:{x:cx+Math.cos(want)*14,y:cy+Math.sin(want)*14},b:{...tg.p},life:.11,max:.11,c:'255,77,109',w:4})}
   else if(t.id==='saw'){for(const e of list){hit(e,s.dmg);if(Math.random()<.25)puff(e.p.x,e.p.y,'#ffe9a8',2)}}
   else if(t.id==='flame'){for(const e of list)hit(e,s.dmg);for(let k=0;k<2;k++){const a=want+(Math.random()-.5)*.6,v=140+Math.random()*80;parts.push({x:cx+Math.cos(want)*16,y:cy+Math.sin(want)*16,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35,max:.35,c:Math.random()>.5?'#ffb347':'#ff5a1f',r:3+Math.random()*3})}}
@@ -740,7 +767,7 @@ function update(dt,now){
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.life-=dt}parts=parts.filter(p=>p.life>0);
  for(const b of bolts)b.life-=dt;bolts=bolts.filter(b=>b.life>0);for(const b of beams)b.life-=dt;beams=beams.filter(b=>b.life>0);
  for(const f of floaters){f.y-=30*dt;f.life-=dt}floaters=floaters.filter(f=>f.life>0);
- if(S.active&&!S.queue.length&&!S.enemies.length&&!S.done){S.active=false;const mined=S.towers.filter(t=>TOWERS[t.t].id==='mine').reduce((a,t)=>a+mineGold(t),0),bonus=20+S.wave*3+mined;earn(20+S.wave*3);payMines();toast(`Wave ${S.wave} cleared! +${bonus} gold${mined?` (${mined} from mines)`:''}`);
+ if(S.active&&!S.queue.length&&!S.enemies.length&&!S.done){S.active=false;const mined=S.towers.filter(t=>isMineT(t)).reduce((a,t)=>a+mineGold(t),0),bonus=20+S.wave*3+mined;earn(20+S.wave*3);payMines();toast(`Wave ${S.wave} cleared! +${bonus} gold${mined?` (${mined} from mines)`:''}`);
   if(S.wave>=MAXW&&!S.endless)win();else if(auto)setTimeout(()=>{if(!S.active&&!S.done)sendWave()},1200);save();ui()}
 }
 let lastGold=-1,lastLives=-1;
@@ -868,7 +895,7 @@ const isGuest=()=>NET.role==='guest';
 // Each player has their own gold. The host keeps everyone's; S.gold is always the local player's.
 function mine(tw){if(!NET.role)return true;if(NET.role==='host')return(tw.own||'h')==='h';return tw.own===NET.me}
 function earn(x){S.gold+=x;if(NET.role==='host')for(const[k,v]of NET.gold)NET.gold.set(k,v+x)}
-function payMines(){for(const t of S.towers)if(TOWERS[t.t].id==='mine'){const g=mineGold(t);if(!t.own||t.own==='h'||NET.role!=='host')S.gold+=g;else NET.gold.set(t.own,(NET.gold.get(t.own)??160)+g)}}
+function payMines(){for(const t of S.towers)if(isMineT(t)){const g=mineGold(t);if(!t.own||t.own==='h'||NET.role!=='host')S.gold+=g;else NET.gold.set(t.own,(NET.gold.get(t.own)??160)+g)}}
 function asPlayer(peer,f){const hg=S.gold;S.gold=NET.gold.get(peer)??160;NET.cur=peer;try{f()}finally{NET.gold.set(peer,S.gold);S.gold=hg;NET.cur=null;lastGold=-1}}
 const canOnline=()=>!!(NET.api||window.Peer);
 if(window.claude?.use)window.claude.use('room').then(r=>{NET.api=r;if(!canOnline())netMsg("Online play isn't available here.")}).catch(()=>{});
