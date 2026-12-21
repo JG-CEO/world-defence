@@ -27,6 +27,11 @@ h1{font:400 clamp(30px,5vw,46px)/1.05 "Lilita One",sans-serif;margin:0;color:var
 .orow{display:flex;gap:8px;justify-content:center}.orow button{background:#2f7fd6;font:400 18px/1 "Lilita One",sans-serif;padding:10px 14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 .orow input{width:96px;text-align:center;font:400 20px/1 "Lilita One",sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:10px;border:2px solid var(--wood);background:#2a1d12;color:var(--ink);padding:6px}
 .online.hosting{outline:3px solid var(--gold)}
+#atkBox{display:none}body.atk #atkBox{display:block}body.atk #buildBox,body.atk .box:has(#go),body.atk #abil,body.atk #elimBox{display:none!important}
+.vsTip{margin:0 0 8px;color:var(--soft);font-size:14px}#atkList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#atkList button{background:#8a2f22;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;padding:6px 4px}#atkList button small{color:var(--gold);font-size:12px}#atkList button:disabled{opacity:.45}
+#atkList button.big{grid-column:1/-1;background:#5a1e1e}
+.orow #hostVs{background:#b8432f}
 .giftTo{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--soft)}.giftTo select{flex:1;background:#2a1d12;color:var(--ink);border:2px solid var(--wood);border-radius:8px;padding:5px;font:700 15px Nunito,sans-serif}
 .gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.gifts button{background:#c99a1e;color:#2a1d12;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.gifts button:disabled{opacity:.45}
 .abAll{width:100%;margin:0 0 8px;background:linear-gradient(90deg,#c0392b,#e8902a);font:400 18px/1 "Lilita One",sans-serif;padding:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.abAll:disabled{background:#5a4a3a;opacity:.7}
@@ -136,8 +141,8 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
   <div class="modes" role="group" aria-label="Game mode"><button id="mNormal" aria-pressed="true">Normal<small>Earn gold, protect your lives, beat 20 waves</small></button><button id="mSand" aria-pressed="false">Sandbox<small>Endless gold and lives, spawn any enemy you like</small></button></div>
   <div class="online" id="online">
    <h2 class="hm">Play online with a friend</h2>
-   <p class="osub" id="netMsg">Host a game and send your friend the code, or type a friend's code to join.</p>
-   <div class="orow"><button id="hostB">Host a game</button><input id="codeIn" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button id="joinB">Join</button></div>
+   <p class="osub" id="netMsg">Host a game and send your friend the code, or type a friend's code to join. In versus, the host builds towers and friends send enemies to break through.</p>
+   <div class="orow"><button id="hostB">Host a game</button><button id="hostVs">Host versus</button><input id="codeIn" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button id="joinB">Join</button></div>
   </div>
   <h2 class="hm">Choose a map</h2>
   <div class="cards" id="cards"></div>
@@ -190,6 +195,11 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
         <button id="speed" aria-pressed="false">Speed 1×</button>
         <button id="auto" aria-pressed="false">Auto waves</button>
       </div>
+    </div>
+    <div class="box" id="atkBox">
+      <h2>Send enemies</h2>
+      <p class="vsTip">You're the attacker! Spend gold to send enemies. Destroy the helicopter to win. You earn gold every second.</p>
+      <div class="atk" id="atkList"></div>
     </div>
     <div class="box" id="buildBox">
       <h2>Build</h2>
@@ -671,7 +681,7 @@ cv.addEventListener('click',e=>{if(aimMode&&sel){const r=cv.getBoundingClientRec
   if(S.gold<t.cost){(sfx('no'),toast('Not enough gold'));return}if(isGuest()){em('act',{a:'place',t:pick,x,y});sfx('place');if(!e.shiftKey)pick=null;ui();return}const n=placeTower(pick,x,y);if(n&&(t.id==='minigun'||t.id==='beam')){sel=n;toast(t.name+' aims at the nearest track. Tap Set target spot to move it.')}if(!e.shiftKey||S.gold<t.cost)pick=null;save();ui();return}
  sel=tw||null;ui()});
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if($('home').classList.contains('on'))return;
- if(KEYS.includes(e.key)){choose(KEYS.indexOf(e.key))}else if(e.key==='Escape'){elimMode=false;pick=null;sel=null;aimMode=false;ui()}else if(e.key===' '&&e.target===document.body){e.preventDefault();if(!$('go').disabled)sendWave()}else if((e.key==='u'||e.key==='U')&&sel&&sel.lv)upgrade();else if((e.key==='s'||e.key==='S')&&sel)sell()});
+ if(KEYS.includes(e.key)){if(!(NET.vs&&isGuest()))choose(KEYS.indexOf(e.key))}else if(e.key==='Escape'){elimMode=false;pick=null;sel=null;aimMode=false;ui()}else if(e.key===' '&&e.target===document.body){e.preventDefault();if(!$('go').disabled)sendWave()}else if((e.key==='u'||e.key==='U')&&sel&&sel.lv)upgrade();else if((e.key==='s'||e.key==='S')&&sel)sell()});
 $('go').addEventListener('click',sendWave);
 $('mapSel').innerHTML=MAPS.map((m,i)=>`<option value="${i}">${i+1}. ${m.name}</option>`).join('');
 $('mapSel').addEventListener('change',e=>{if(isGuest()){e.target.value=mapI;toast('Only the host can change the map');return}loadMap(+e.target.value);reset(S.sandbox);if(NET.role==='host'){netResetGold();netSendCfg();netSendTowers(true)}toast(`New game on ${MAPS[mapI].name}`);e.target.blur()});
@@ -696,6 +706,7 @@ function sell(){if(!sel)return;if(NET.role&&!NET.cur&&!mine(sel)){toast("That's 
 // UI
 let tt;function toast(m){if(typeof NET!=='undefined'&&NET.role==='host'&&NET.peers>1&&!NET.noFwd&&m!=='Not enough gold'){const n=performance.now();if(n-NET.lastToast>400){NET.lastToast=n;em('fx',{t:String(m)})}}const el=$('toast');el.textContent=m;el.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>el.style.opacity=0,1400)}
 function ui(){if(typeof giftBox==='function')try{giftBox()}catch(e){}
+if(typeof atkBox==='function')try{atkBox()}catch(e){}
 try{elimBox()}catch(e){}
 $('gold').textContent=S.sandbox?'∞':S.gold;$('lives').textContent=S.sandbox?'∞':S.lives;$('wave').textContent=`${S.wave}${S.endless?'':' / '+MAXW}`;$('sbx').hidden=!S.sandbox;if(S.sandbox)$('lvTxt').textContent=`Strength ${S.lv}`;
  shop.querySelectorAll('.tw').forEach(b=>{const i=+b.dataset.i;b.setAttribute('aria-pressed',pick===i);b.disabled=S.gold<TOWERS[i].cost&&pick!==i});
@@ -780,7 +791,7 @@ function update(dt,now){
   if(S.wave>=MAXW&&!S.endless)win();else if(auto)setTimeout(()=>{if(!S.active&&!S.done)sendWave()},1200);save();ui()}
 }
 let lastGold=-1,lastLives=-1;
-function lose(){sfx('lose');S.done=true;S.active=false;S.queue=[];$('overT').textContent='The helicopter was destroyed';$('overP').textContent=`You held out until wave ${S.wave}.`;$('again').textContent='Play again';$('over').classList.add('on');save()}
+function lose(){sfx('lose');S.done=true;S.active=false;S.queue=[];$('overT').textContent=NET.vs?'The attackers win!':'The helicopter was destroyed';$('overP').textContent=NET.vs?`They broke through on wave ${S.wave}.`:`You held out until wave ${S.wave}.`;$('again').textContent='Play again';$('over').classList.add('on');save()}
 function win(){sfx('win');S.done=true;$('overT').textContent='Victory!';$('overP').textContent=`All ${MAXW} waves beaten with ${S.lives} lives left.`;$('again').textContent='Start over';
  if(!$('endless')){const b=document.createElement('button');b.id='endless';b.textContent='Keep going';b.style.marginLeft='8px';b.addEventListener('click',()=>{S.done=false;S.endless=true;$('over').classList.remove('on');ui()});$('again').after(b)}
  $('over').classList.add('on')}
@@ -844,7 +855,7 @@ window.claude?.hot?.snapshot?.(()=>last||{});
 function start(d){S=fresh();loadMap(0);let saved=d&&d.towers?d:null;if(!saved){try{saved=JSON.parse(localStorage.getItem('meadow-td')||'null')}catch(e){}}
  if(saved&&!saved.done&&Array.isArray(saved.towers)){S.gold=saved.gold|0;S.lives=saved.lives|0||20;S.wave=saved.wave|0;S.endless=!!saved.endless;const mi=saved.map??1;if(MAPS[mi])loadMap(mi);S.towers=saved.towers.filter(t=>TOWERS[t.t]&&!pathTiles.has(t.x+','+t.y)&&!blocked.has(t.x+','+t.y)).map(t=>({...t,cd:0,ang:-.6}));S.saveGold=S.gold}
  buildHome();$('mapSel').value=mapI;save();ui();showHome();requestAnimationFrame(loop)}
-const BLURB=['A twisty track with loops that cross over','The classic winding meadow path','The track splits in two and joins again','Desert loops full of blast craters','A spiral across the river, with walls','A pyramid of paths with splits at every corner','Four starts in the corners meet at a ring in the middle','Open plains where the track splits three ways','A giant figure eight that crosses over itself twice','Loop around islands in the sea, or take the long way on land'];
+const BLURB=['A twisty track with loops that cross over','The classic winding meadow path','The track splits in two and joins again','Desert loops full of blast craters','A spiral across the river, with walls','A pyramid of paths with splits at every corner','Four starts in the corners meet at a ring in the middle','Open plains where the track splits three ways','A giant figure eight that crosses over itself twice','Loop around islands in the sea, or take the long way on land','Square turns, a twisty loop and a shortcut back to the start'];
 function buildHome(){const cur=mapI;$('cards').innerHTML=MAPS.map((m,i)=>`<button class="card" id="card-${i}" data-i="${i}"><canvas width="480" height="300"></canvas><b>${i+1}. ${m.name}</b><small>${BLURB[i]||''}</small></button>`).join('');
  MAPS.forEach((m,i)=>{loadMap(i);const c=$('card-'+i).querySelector('canvas').getContext('2d');c.drawImage(bg,0,0,480,300)});loadMap(cur);
  $('cards').querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{if(isGuest())netLeave();const hostNow=NET.wantHost;loadMap(+b.dataset.i);reset(mode==='sand');$('mapSel').value=mapI;$('home').classList.remove('on');toast(mode==='sand'?`Sandbox on ${MAPS[mapI].name}: build anything!`:`Wave 1 on ${MAPS[mapI].name}: build some towers!`);if(hostNow)startHost();else if(NET.role==='host'){netResetGold();netSendCfg();netSendTowers(true)}}));
@@ -903,7 +914,7 @@ const ETYPES=Object.keys(ENEMIES);
 const isGuest=()=>NET.role==='guest';
 // Each player has their own gold. The host keeps everyone's; S.gold is always the local player's.
 function mine(tw){if(!NET.role)return true;if(NET.role==='host')return(tw.own||'h')==='h';return tw.own===NET.me}
-function earn(x){S.gold+=x;if(NET.role==='host')for(const[k,v]of NET.gold)NET.gold.set(k,v+x)}
+function earn(x){S.gold+=x;if(NET.role==='host'&&!NET.vs)for(const[k,v]of NET.gold)NET.gold.set(k,v+x)}
 function payMines(){for(const t of S.towers)if(isMineT(t)){const g=mineGold(t);if(!t.own||t.own==='h'||NET.role!=='host')S.gold+=g;else NET.gold.set(t.own,(NET.gold.get(t.own)??160)+g)}}
 function asPlayer(peer,f){const hg=S.gold;S.gold=NET.gold.get(peer)??160;NET.cur=peer;try{f()}finally{NET.gold.set(peer,S.gold);S.gold=hg;NET.cur=null;lastGold=-1}}
 const canOnline=()=>!!(NET.api||window.Peer);
@@ -928,7 +939,7 @@ function pjJoin(code,role){return new Promise((res,rej)=>{const L={},peersFns=[]
  if(role==='host')peer.on('connection',c=>{c.on('open',()=>{if(conns.size>=7){c.close();return}conns.set(c.peer,c);tell([{peer:c.peer,isMe:false,sameTab:false,presence:{}}],[])});
   c.on('data',m=>deliver(m,c.peer));c.on('close',()=>{conns.delete(c.peer);tell([],[{peer:c.peer,isMe:false}])})})})}
 function netMsg(m){$('netMsg').textContent=m}
-function netBadge(){const b=$('netBadge');if(!NET.role){b.hidden=true;return}b.hidden=false;b.textContent=(NET.role==='host'?'Hosting ':'Joined ')+NET.code.toUpperCase()+' · '+NET.peers+' player'+(NET.peers===1?'':'s')}
+function netBadge(){const b=$('netBadge');if(!NET.role){b.hidden=true;return}b.hidden=false;b.textContent=(NET.vs?'Versus · ':'')+(NET.role==='host'?'Hosting ':'Joined ')+NET.code.toUpperCase()+' · '+NET.peers+' player'+(NET.peers===1?'':'s')}
 async function netJoin(code,role){if(!canOnline()){netMsg("Online play isn't available here.");return false}
  try{const rm=NET.api?await NET.api.join('wd-'+code):await pjJoin(code,role);NET.room=rm;NET.role=role;NET.code=code;
   rm.onPeers(c=>{NET.peers=c.peers.length;const me=c.peers.find(p=>p.isMe&&p.sameTab);if(me)NET.me=me.peer;if(role==='host'){for(const p of c.joined)if(!p.isMe&&!NET.gold.has(p.peer))NET.gold.set(p.peer,S.sandbox?999999:160)}netBadge();if(role==='host'&&c.joined.some(p=>!p.isMe)){netSendCfg();netSendTowers(true);toast('A friend joined!')}if(c.left.some(p=>!p.isMe))toast('A player left');if(role==='host')NET.order=['h',...NET.gold.keys()];ui()});
@@ -936,20 +947,20 @@ async function netJoin(code,role){if(!canOnline()){netMsg("Online play isn't ava
   if(role==='host')rm.on('act',m=>{if(!m.sameTab&&m.peer)try{if(!NET.gold.has(m.peer))NET.gold.set(m.peer,S.sandbox?999999:160);if(m.data&&m.data.a==='give'){hostGive(m.peer,typeof m.data.to==='string'?m.data.to:'',m.data.n);return}asPlayer(m.peer,()=>hostAct(m.data,m.peer))}catch(e){}});
   else{rm.on('st',m=>{if(!m.isMe)guestState(m.data)});rm.on('tw',m=>{if(!m.isMe)guestTowers(m.data)});rm.on('cfg',m=>{if(!m.isMe)guestCfg(m.data)});rm.on('fx',m=>{if(m.isMe||!m.data||typeof m.data.t!=='string')return;if(m.data.t==='GIFT'){if(typeof m.data.from==='string'&&typeof m.data.to==='string'&&int(m.data.n,1,100000))giftToast(m.data.from.slice(0,40),m.data.to.slice(0,40),m.data.n);return}toast(m.data.t.slice(0,80))});rm.emit('hello',{})}
   netBadge();return true}catch(e){netMsg(e&&e.type==='peer-unavailable'?'No game found with that code. Check the code and that the host has picked a map.':e&&e.type==='unavailable-id'?'That code is taken, press Host again.':"Couldn't connect. Check your internet and try again.");return false}}
-function netLeave(){NET.room?.leave?.();NET.room=null;NET.role=null;NET.peers=1;netBadge()}
+function netLeave(){NET.room?.leave?.();NET.room=null;NET.role=null;NET.vs=false;NET.peers=1;netBadge();atkBox()}
 const em=(t,d)=>{NET.room?.emit(t,d).catch(()=>{})};
 function netResetGold(){for(const k of NET.gold.keys())NET.gold.set(k,S.sandbox?999999:160)}
-function netSendCfg(){em('cfg',{map:mapI,sb:!!S.sandbox})}
+function netSendCfg(){em('cfg',{map:mapI,sb:!!S.sandbox,vs:NET.vs?1:0})}
 function towerSig(){return S.towers.map(t=>[t.t,t.x,t.y,t.lv,t.br|0,t.mega|0,AIMS.indexOf(t.aim||''),t.spot?Math.round(t.spot.x):-1,t.spot?Math.round(t.spot.y):-1,t.own||'h'])}
 function netSendTowers(force){const L=towerSig(),sig=JSON.stringify(L);if(!force&&sig===NET.twSig)return;NET.twSig=sig;em('tw',{L})}
-function netHostTick(dt){if(NET.role!=='host')return;NET.tick-=dt;NET.twT-=dt;NET.cfgT=(NET.cfgT||0)-dt;if(NET.cfgT<=0&&NET.peers>1){NET.cfgT=3;netSendCfg();netSendTowers(true)}if(NET.twT<=0){NET.twT=.4;netSendTowers(false)}if(NET.tick>0)return;NET.tick=.1;if(NET.peers<2)return;
+function netHostTick(dt){if(NET.role!=='host')return;if(NET.vs&&!S.done)for(const[k,v]of NET.gold)NET.gold.set(k,v+dt*(6+S.wave*.6));NET.tick-=dt;NET.twT-=dt;NET.cfgT=(NET.cfgT||0)-dt;if(NET.cfgT<=0&&NET.peers>1){NET.cfgT=3;netSendCfg();netSendTowers(true)}if(NET.twT<=0){NET.twT=.4;netSendTowers(false)}if(NET.tick>0)return;NET.tick=.1;if(NET.peers<2)return;
  const E=[];for(const e of S.enemies.slice(0,110)){if(e.hp<=0||e.dist<0)continue;const a=Math.round(((Math.atan2(e.p.dy||0,e.p.dx||1)+Math.PI)/(2*Math.PI))*16)%16;E.push(e.id%10000,ETYPES.indexOf(e.type),Math.round(e.p.x),Math.round(e.p.y),Math.round(e.hp/e.max*100),a,e.freezeT>0?1:e.slowT>0?2:e.poisonT>0?3:0)}
  const A=[];for(const t of S.towers)A.push(Math.round((TOWERS[t.t].id==='air'?(t.pa||0)%(Math.PI*2):t.ang||0)*10),Math.ceil(t.acd||0),t.od>0?1:0);
  const Sh=[];for(const sh of shots.slice(0,30))Sh.push(Math.round(sh.x),Math.round(sh.y),KINDS.indexOf(sh.kind),Math.round((sh.a||0)*10));
  const boss=S.enemies.find(e=>e.type==='doom'&&e.hp>0);
  const G={};for(const[k,v]of NET.gold)G[k]=Math.floor(v);NET.order=['h',...NET.gold.keys()];const Hh=[];S.towers.forEach((t,i)=>{if(TOWERS[t.t].id==='heli'&&t.px!=null)Hh.push(i,Math.round(t.px),Math.round(t.py))});const Sp=[];for(const p of spikes.slice(0,60))Sp.push(Math.round(p.x),Math.round(p.y),p.n,p.big?1:0);em('st',{Hh,Sp,G,hg:Math.floor(S.gold),l:S.lives,w:S.wave,ac:S.active?1:0,q:S.queue.length,d:S.done?1:0,en:S.endless?1:0,E,A,Sh,B:boss?[Math.ceil(boss.hp),boss.max]:0})}
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
-function hostAct(d,peer){if(!d||typeof d!=='object')return;const tw=int(d.x,0,COLS-1)&&int(d.y,0,ROWS-1)?towerAt(d.x,d.y):null,old=sel;
+function hostAct(d,peer){if(!d||typeof d!=='object')return;if(NET.vs){if(d.a==='send'&&ETYPES.includes(d.e))hostSend(d.e);ui();return}const tw=int(d.x,0,COLS-1)&&int(d.y,0,ROWS-1)?towerAt(d.x,d.y):null,old=sel;
  const withSel=f=>{if(!tw)return;sel=tw;f();sel=S.towers.includes(old)?old:null;ui()};
  if(d.a==='place'&&int(d.t,0,TOWERS.length-1)&&int(d.x,0,COLS-1)&&int(d.y,0,ROWS-1)){placeTower(d.t,d.x,d.y)}
  else if(d.a==='up'&&int(d.br,0,2))withSel(()=>upgrade(d.br));
@@ -962,7 +973,7 @@ function hostAct(d,peer){if(!d||typeof d!=='object')return;const tw=int(d.x,0,CO
  else if(d.a==='elim'&&int(d.x,0,COLS-2)&&int(d.y,0,ROWS-2))tryElim(d.x,d.y);
  else if(d.a==='spawn'&&S.sandbox&&ETYPES.includes(d.e))sbSpawn(d.e,int(d.n,1,10)?d.n:1);
  netSendTowers(false);ui()}
-function guestCfg(d){if(!d||!int(d.map,0,MAPS.length-1))return;if(d.map!==mapI||!NET.cfgd||S.sandbox!==!!d.sb){loadMap(d.map);S=fresh();S.sandbox=!!d.sb;$('mapSel').value=mapI;sel=pick=null;shots=[];parts=[];NET.cfgd=true;$('home').classList.remove('on');$('over').classList.remove('on');toast('Joined '+MAPS[mapI].name+'!')}ui()}
+function guestCfg(d){if(!d||!int(d.map,0,MAPS.length-1))return;NET.vs=!!d.vs;netBadge();if(d.map!==mapI||!NET.cfgd||S.sandbox!==!!d.sb){loadMap(d.map);S=fresh();S.sandbox=!!d.sb;$('mapSel').value=mapI;sel=pick=null;shots=[];parts=[];NET.cfgd=true;$('home').classList.remove('on');$('over').classList.remove('on');toast('Joined '+MAPS[mapI].name+'!')}ui()}
 function guestTowers(d){if(!d||!Array.isArray(d.L))return;const keep=sel?{x:sel.x,y:sel.y}:null,oldT=S.towers;
  S.towers=d.L.filter(a=>Array.isArray(a)&&int(a[0],0,TOWERS.length-1)&&int(a[1],0,COLS-1)&&int(a[2],0,ROWS-1)).map(a=>{const o=oldT.find(t=>t.x===a[1]&&t.y===a[2]&&t.t===a[0]);return{t:a[0],x:a[1],y:a[2],lv:Math.min(MAXL,a[3]|0),br:Math.min(2,a[4]|0),mega:Math.min(2,a[5]|0),aim:AIMS[a[6]]||undefined,spot:a[7]>=0?{x:a[7],y:a[8]}:null,own:typeof a[9]==='string'?a[9].slice(0,40):'h',ang:o?.ang??-.6,pa:o?.pa,acd:o?.acd||0,od:o?.od||0,cd:0,spent:0}});
  sel=keep?S.towers.find(t=>t.x===keep.x&&t.y===keep.y)||null:null;ui()}
@@ -978,7 +989,7 @@ function guestState(d){if(!d||typeof d!=='object')return;const prevW=S.wave,prev
  const Sh=Array.isArray(d.Sh)?d.Sh:[];shots=[];for(let i=0;i+3<Sh.length;i+=4){const k=KINDS[Sh[i+2]];if(k)shots.push({kind:k,x:Sh[i],y:Sh[i+1],a:Sh[i+3]/10,sx:Sh[i],sy:Sh[i+1],tx:Sh[i],ty:Sh[i+1],tg:{hp:0}})}
  const Hq=Array.isArray(d.Hh)?d.Hh:[];for(let i=0;i+2<Hq.length;i+=3){const t=S.towers[Hq[i]];if(t){t.htx=+Hq[i+1]||0;t.hty=+Hq[i+2]||0;if(t.px==null){t.px=t.htx;t.py=t.hty}t.ha=t.ang}}
  const Sq=Array.isArray(d.Sp)?d.Sp:[];spikes=[];for(let i=0;i+3<Sq.length;i+=4)spikes.push({x:+Sq[i]||0,y:+Sq[i+1]||0,n:Sq[i+2]|0,big:!!Sq[i+3],life:30});
- if(d.d&&!S.done){S.done=true;$('overT').textContent=S.lives>0?'Victory!':'The helicopter was destroyed';$('overP').textContent=S.lives>0?'Your team beat every wave!':`Your team held out until wave ${S.wave}.`;$('again').textContent='Back to home';$('over').classList.add('on');sfx(S.lives>0?'win':'lose')}
+ if(d.d&&!S.done){S.done=true;$('overT').textContent=NET.vs?(S.lives>0?'The defender wins':'You win!'):S.lives>0?'Victory!':'The helicopter was destroyed';$('overP').textContent=NET.vs?(S.lives>0?'The helicopter survived every wave.':`You destroyed the helicopter on wave ${S.wave}!`):S.lives>0?'Your team beat every wave!':`Your team held out until wave ${S.wave}.`;$('again').textContent='Back to home';$('over').classList.add('on');sfx(S.lives>0?'win':'lose')}
  if(!d.d&&S.done){S.done=false;$('over').classList.remove('on')}}
 function guestFx(dt){for(const e of S.enemies){if(e.tx==null)continue;const k=Math.min(1,dt*12);e.p.x+=(e.tx-e.p.x)*k;e.p.y+=(e.ty-e.p.y)*k}
  for(const t of S.towers)if(t.htx!=null){const k=Math.min(1,dt*10);t.px+=(t.htx-t.px)*k;t.py+=(t.hty-t.py)*k}
@@ -987,16 +998,17 @@ function guestFx(dt){for(const e of S.enemies){if(e.tx==null)continue;const k=Ma
  for(const b of bolts)b.life-=dt;bolts=bolts.filter(b=>b.life>0);for(const b of beams)b.life-=dt;beams=beams.filter(b=>b.life>0);
  for(const f of floaters){f.y-=30*dt;f.life-=dt}floaters=floaters.filter(f=>f.life>0)}
 const ACODE='abcdefghjkmnpqrstuvwxyz23456789';
-$('hostB').addEventListener('click',()=>{if(!canOnline()){netMsg("Online play isn't available here.");return}if(NET.role)netLeave();NET.wantHost=true;$('online').classList.add('hosting');netMsg('Now pick a map below to start hosting.')});
+$('hostB').addEventListener('click',()=>{if(!canOnline()){netMsg("Online play isn't available here.");return}if(NET.role)netLeave();NET.wantHost=true;NET.wantVs=false;$('online').classList.add('hosting');netMsg('Now pick a map below to start hosting.')});
+$('hostVs').addEventListener('click',()=>{if(!canOnline()){netMsg("Online play isn't available here.");return}if(NET.role)netLeave();NET.wantHost=true;NET.wantVs=true;setMode('normal');$('online').classList.add('hosting');netMsg('Versus: pick a map below. You defend, and your friend sends enemies at you.')});
 $('joinB').addEventListener('click',async()=>{const c=$('codeIn').value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){netMsg('Type the 4 letter code your friend sees.');return}if(NET.role)netLeave();NET.wantHost=false;$('online').classList.remove('hosting');NET.cfgd=false;netMsg('Joining '+c.toUpperCase()+'…');
  if(await netJoin(c,'guest')){netMsg('Waiting for the host…');setTimeout(()=>{if(isGuest()&&!NET.cfgd){netMsg('No game found with code '+c.toUpperCase()+'. Check the code and that the host has picked a map.');netLeave()}},8000)}});
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinB').click()});
-async function startHost(){NET.wantHost=false;$('online').classList.remove('hosting');let c='';for(let i=0;i<4;i++)c+=ACODE[Math.floor(Math.random()*ACODE.length)];if(await netJoin(c,'host')){netSendCfg();netMsg('Hosting game '+c.toUpperCase()+'. Your friend types this code and presses Join.');toast('Your game code is '+c.toUpperCase())}}
+async function startHost(){NET.wantHost=false;NET.vs=!!NET.wantVs;NET.wantVs=false;$('online').classList.remove('hosting');let c='';for(let i=0;i<4;i++)c+=ACODE[Math.floor(Math.random()*ACODE.length)];if(await netJoin(c,'host')){netSendCfg();netMsg('Hosting game '+c.toUpperCase()+'. Your friend types this code and presses Join.');toast('Your game code is '+c.toUpperCase());ui()}}
 
 // ---- Send gold to teammates ----
 NET.order=[];// peers of the other players, host first as 'h'
 function pname(id){if(id==='h')return'Host';if(id===NET.me)return'You';const i=NET.order.filter(x=>x!=='h').indexOf(id);return'Friend '+(i+1)}
-function giftBox(){const box=$('gift'),on=!!NET.role&&NET.peers>1&&!S.sandbox;box.hidden=!on;if(!on)return;
+function giftBox(){const box=$('gift'),on=!!NET.role&&NET.peers>1&&!S.sandbox&&!NET.vs;box.hidden=!on;if(!on)return;
  const meId=NET.role==='host'?'h':NET.me,others=NET.order.filter(x=>x!==meId),sel=$('giftSel'),cur=sel.value,sig=others.join(',');
  if(sel.dataset.sig!==sig){sel.dataset.sig=sig;sel.innerHTML='';for(const o of others){const op=document.createElement('option');op.value=o;op.textContent=pname(o);sel.appendChild(op)}if(others.includes(cur))sel.value=cur}
  box.querySelectorAll('.gifts button').forEach(b=>b.disabled=S.gold<+b.dataset.n||!others.length)}
@@ -1005,6 +1017,13 @@ function hostGive(from,to,n){if(!int(n,1,100000)||from===to)return;const have=fr
  if(from==='h')S.gold-=n;else NET.gold.set(from,have-n);if(to==='h')S.gold+=n;else NET.gold.set(to,NET.gold.get(to)+n);
  lastGold=-1;sfx('coin');em('fx',{t:'GIFT',from,to,n});NET.noFwd=1;giftToast(from,to,n);NET.noFwd=0;ui()}
 function giftToast(from,to,n){const me=NET.role==='host'?'h':NET.me;toast(to===me?`${pname(from)} sent you ${n} gold!`:from===me?`You sent ${n} gold to ${pname(to)}`:`${pname(from)} sent ${n} gold to ${pname(to)}`);if(to===me)sfx('coin')}
+// ---- Versus: the host defends, friends spend gold to send enemies ----
+const ATK=[['slime',15],['beetle',20],['knight',45],['ogre',150],['doom',1500]];
+const atkHp=()=>Math.pow(1.14,Math.max(0,S.wave-1))*(1+Math.max(0,S.wave-12)*.05);
+$('atkList').innerHTML=ATK.map(([e,c])=>`<button data-e="${e}" data-c="${c}"${e==='doom'?' class="big"':''}>${ENEMIES[e].name}<small>${c} gold</small></button>`).join('');
+$('atkList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(S.gold<+b.dataset.c){sfx('no');toast('Not enough gold');return}if(isGuest()){em('act',{a:'send',e:b.dataset.e});sfx('click')}}));
+function atkBox(){const on=!!NET.vs&&isGuest();document.body.classList.toggle('atk',on);if(on)$('atkList').querySelectorAll('button').forEach(b=>b.disabled=S.gold<+b.dataset.c||S.done)}
+function hostSend(e){const a=ATK.find(x=>x[0]===e);if(!a||S.done)return;if(S.gold<a[1]){toast('Not enough gold');return}S.gold-=a[1];spawn({type:e,hp:e==='doom'?1:atkHp()});sfx(e==='doom'?'doom':'wave');toast(`Incoming: ${e==='doom'?'a DOOM WAGON':'a'+(/^[AEIOU]/.test(ENEMIES[e].name)?'n ':' ')+ENEMIES[e].name}!`)}
 document.querySelectorAll('.gifts button').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n,to=$('giftSel').value;if(!to)return;if(S.gold<n){sfx('no');toast('Not enough gold');return}
  if(NET.role==='host')hostGive('h',to,n);else if(isGuest()){em('act',{a:'give',to,n});sfx('click')}}));
 
