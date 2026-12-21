@@ -68,7 +68,7 @@ h1{font:400 clamp(30px,5vw,46px)/1.05 "Lilita One",sans-serif;margin:0;color:var
 .board{align-self:start;position:relative;border:8px solid var(--wood);border-radius:14px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25);background:#5d9b3c}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
 aside{display:flex;flex-direction:column;gap:12px;min-height:0}
-#buildBox{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}#buildBox .shop{overflow-y:auto;min-height:0;padding-right:2px;scrollbar-width:thin}
+#sbx .spawns{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:600px){#sbx .spawns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .box{background:var(--panel);border-radius:14px;padding:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
 .box h2{font:400 20px/1.1 "Lilita One",sans-serif;margin:0 0 8px;color:var(--gold)}
 .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:5px}
@@ -169,6 +169,12 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
       <p class="help">Pick a tower, then tap a grass tile beside the track. Tap a built tower to upgrade it, sell it or choose who it targets. Keys 1 to 0, minus, Q, W, E, R, T, Y, I, O and P pick towers, Space sends the next wave, Esc cancels. Towers get a special ability at level 4 and can be upgraded up to level 6. Merge three level 6 towers of the same kind into a Mega tower, then three Megas into an Ultra tower. Survive 20 waves, and the Doom Wagon boss on wave 20, to win.</p>
     </div>
     <div class="box" id="elimBox" hidden><h2>The Eliminator</h2><p id="elimTxt" style="margin:0 0 8px;color:var(--soft)"></p><button id="elimB" class="abAll">Build THE ELIMINATOR</button></div>
+    <div class="box" id="sbx" hidden>
+      <h2>Sandbox</h2>
+      <div class="spawns"><button data-e="slime">Soldier</button><button data-e="beetle">Motorbike</button><button data-e="knight">Armoured car</button><button data-e="ogre">Tank</button><button data-e="doom">Doom Wagon</button></div>
+      <div class="row"><button id="lvDn" aria-label="Weaker monsters">−</button><button id="lvTxt" disabled>Strength 1</button><button id="lvUp" aria-label="Stronger monsters">+</button></div>
+      <div class="row"><button id="sp10">Spawn 10 of each</button><button id="clr">Clear all</button></div>
+    </div>
     <div class="box" id="abil" hidden><h2>Abilities</h2><button id="abAll" class="abAll">Use all abilities</button><div class="abl" id="abilList"></div></div>
   </div>
   </div>
@@ -188,12 +194,6 @@ button:disabled{opacity:.5;cursor:not-allowed}.sell{background:#a13d2e}
     <div class="box" id="buildBox">
       <h2>Build</h2>
       <div class="shop" id="shop"></div>
-    </div>
-    <div class="box" id="sbx" hidden>
-      <h2>Sandbox</h2>
-      <div class="spawns"><button data-e="slime">Soldier</button><button data-e="beetle">Motorbike</button><button data-e="knight">Armoured car</button><button data-e="ogre">Tank</button><button data-e="doom">Doom Wagon</button></div>
-      <div class="row"><button id="lvDn" aria-label="Weaker monsters">−</button><button id="lvTxt" disabled>Strength 1</button><button id="lvUp" aria-label="Stronger monsters">+</button></div>
-      <div class="row"><button id="sp10">Spawn 10 of each</button><button id="clr">Clear all</button></div>
     </div>
   </aside>
 </div>
@@ -1015,7 +1015,6 @@ $('cont').addEventListener('click',()=>$('home').classList.remove('on'));
 $('homeB').addEventListener('click',()=>{sel=pick=null;ui();showHome()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
-(()=>{const bd=document.querySelector('.board'),as=document.querySelector('aside');const fit=()=>{if(innerWidth<=900){as.style.maxHeight='';return}const h=Math.max(bd.offsetHeight,420);as.style.maxHeight=h+'px'};new ResizeObserver(fit).observe(bd);addEventListener('resize',fit);fit()})();
 </script>
 </body>
 </html>
