@@ -296,7 +296,7 @@ const TOWERS=[
  {id:'spike',name:'Spike trap',cost:70,range:75,rate:1.7,dmg:18,pierce:5,col:'#6a5a44',desc:'Throws piles of spikes onto the track. Each pile hurts the next few enemies that drive over it.'},
  {id:'heli',name:'Attack heli',cost:230,range:105,rate:.3,dmg:7,multi:1,leash:150,col:'#3f5a2e',desc:'An attack helicopter flies out from its pad to chase enemies and shoot them. It flies over walls.'},
  {id:'beam',name:'Laser beam',cost:200,range:5000,rate:.1,dmg:3,splash:9,col:'#3a3f48',desc:'Fires a nonstop laser beam at a spot you pick. It burns every enemy along the line. Tap Set target spot, then tap the map.'},
- {id:'elim',name:'The Eliminator',cost:0,range:99999,rate:.2,dmg:400,hidden:true,col:'#2a1a1a',desc:'The ultimate 2x2 fortress, made from one Ultra of every tower. It blasts enemies anywhere on the map with lasers and missile salvos.'},
+ {id:'elim',name:'The Eliminator',cost:0,range:99999,rate:.2,dmg:400,hidden:true,col:'#2a1a1a',desc:'The ultimate 2x2 fortress, made from all six super towers at level 6. It blasts enemies anywhere on the map with lasers and missile salvos.'},
  {id:'sgun',name:'Gatling Fortress',cost:1400,range:165,rate:.12,dmg:14,multi:3,sup:true,col:'#5e6b34',desc:'SUPER GUN. Six spinning barrels spray bullets at 3 enemies at once.'},
  {id:'sboom',name:'Doom Cannon',cost:1600,range:230,rate:2.2,dmg:170,splash:90,multi:2,sup:true,col:'#a3402c',desc:'SUPER EXPLOSIVE. Lobs two giant shells that flatten whole groups.'},
  {id:'selem',name:'Storm Spire',cost:1500,range:135,rate:.5,dmg:22,poison:6,sup:true,col:'#2f7fa8',desc:'SUPER ELEMENT. Lightning, ice and poison hit every enemy around it and slow them down.'},
@@ -610,18 +610,18 @@ function beamEnd(tw){const cx=tw.x*T+T/2,cy=tw.y*T+T/2,sp=tw.spot||{x:cx+1,y:cy}
  tw._bk=key;tw._be={ax:cx+Math.cos(a)*16,ay:cy+Math.sin(a)*16,bx:x,by:y,a};return tw._be}
 const segDist=(px,py,b)=>{const vx=b.bx-b.ax,vy=b.by-b.ay,l2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((px-b.ax)*vx+(py-b.ay)*vy)/l2));return Math.hypot(px-(b.ax+vx*t),py-(b.ay+vy*t))};
 let elimMode=false;const EI=()=>TOWERS.findIndex(t=>t.id==='elim');
-const ultraKinds=()=>TOWERS.filter(t=>!t.hidden&&!t.sup);
-function ultrasOwned(own){const have=new Set(S.towers.filter(t=>(t.mega|0)>=2&&!isBig(t)&&(own==null||(t.own||'h')===own)).map(t=>TOWERS[t.t].id));return ultraKinds().filter(t=>have.has(t.id)).length}
-function elimFree(x,y,own){const kill=new Set();for(const t of ultraKinds()){const u=S.towers.find(o=>TOWERS[o.t].id===t.id&&(o.mega|0)>=2&&(own==null||(o.own||'h')===own));if(u)kill.add(u)}
+const ultraKinds=()=>TOWERS.filter(t=>t.sup);
+function ultrasOwned(own){const have=new Set(S.towers.filter(t=>t.lv>=MAXL&&!isBig(t)&&(own==null||(t.own||'h')===own)).map(t=>TOWERS[t.t].id));return ultraKinds().filter(t=>have.has(t.id)).length}
+function elimFree(x,y,own){const kill=new Set();for(const t of ultraKinds()){const u=S.towers.find(o=>TOWERS[o.t].id===t.id&&o.lv>=MAXL&&(own==null||(o.own||'h')===own));if(u)kill.add(u)}
  for(let dx=0;dx<2;dx++)for(let dy=0;dy<2;dy++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=COLS||Y>=ROWS||pathTiles.has(X+','+Y)||blocked.has(X+','+Y)||water.has(X+','+Y)||nearCastle(X,Y))return false;const o=towerAt(X,Y);if(o&&!kill.has(o))return false}return true}
 function tryElim(x,y){const own=NET.role?(NET.cur||'h'):null;if(isGuest()){em('act',{a:'elim',x,y});return}
- if(ultrasOwned(own)<ultraKinds().length){toast('You need an Ultra of every tower first');return}if(!elimFree(x,y,own)){toast('The Eliminator needs a free 2x2 grass space');return}
- let spent=0;const used=[];for(const t of ultraKinds()){const u=S.towers.find(o=>TOWERS[o.t].id===t.id&&(o.mega|0)>=2&&(own==null||(o.own||'h')===own));used.push(u);spent+=u.spent}
+ if(ultrasOwned(own)<ultraKinds().length){toast('You need every super tower at level 6 first');return}if(!elimFree(x,y,own)){toast('The Eliminator needs a free 2x2 grass space');return}
+ let spent=0;const used=[];for(const t of ultraKinds()){const u=S.towers.find(o=>TOWERS[o.t].id===t.id&&o.lv>=MAXL&&(own==null||(o.own||'h')===own));used.push(u);spent+=u.spent}
  for(const u of used){const c=tCenter(u);beams.push({a:{x:c.x,y:c.y},b:{x:x*T+T,y:y*T+T},life:1,max:1,c:'255,60,40',w:6});puff(c.x,c.y,'#ff6a3d',20)}
  S.towers=S.towers.filter(t=>!used.includes(t));const n={t:EI(),x,y,lv:MAXL,mega:0,cd:0,ang:0,spent,own:NET.cur||'h'};S.towers.push(n);sel=n;
  flash={c:'255,80,40',life:1};puff(x*T+T,y*T+T,'#ff3020',60);sfx('doom');toast('THE ELIMINATOR HAS ARRIVED!');save()}
 function elimBox(){const box=$('elimBox');if(!box)return;const own=NET.role?(NET.role==='host'?'h':NET.me):null,n=ultrasOwned(own),N=ultraKinds().length;box.hidden=n===0;if(!n)return;
- $('elimTxt').textContent=`Ultras: ${n} / ${N} kinds`;const b=$('elimB');b.disabled=n<N;b.textContent=elimMode?'Now tap a 2x2 space…':n<N?`Need ${N-n} more Ultra kind${N-n===1?'':'s'}`:'Build THE ELIMINATOR'}
+ $('elimTxt').textContent=`Level 6 super towers: ${n} / ${N}`;const b=$('elimB');b.disabled=n<N;b.textContent=elimMode?'Now tap a 2x2 space…':n<N?`Need ${N-n} more super tower${N-n===1?'':'s'}`:'Build THE ELIMINATOR'}
 function drawElim(g,x,y,a,now,tw){g.save();g.translate(x,y);
  const gl=g.createRadialGradient(0,0,20,0,0,60);gl.addColorStop(0,'rgba(255,60,30,.45)');gl.addColorStop(1,'rgba(255,60,30,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,60,0,7);g.fill();
  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-36,-32,76,76);g.fillStyle='#2a2d33';g.fillRect(-38,-38,76,76);g.strokeStyle='#f2c84a';g.lineWidth=3;g.strokeRect(-36,-36,72,72);
